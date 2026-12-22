@@ -22,7 +22,9 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Xcode mais recente (o app usa APIs do iOS 26)
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)" && xcodebuild -version
@@ -51,7 +53,7 @@ jobs:
           ls -lh build/FitCoach-demo-sem-assinatura.ipa
           shasum -a 256 build/FitCoach-demo-sem-assinatura.ipa | tee build/FitCoach-demo-sem-assinatura.ipa.sha256
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: FitCoach-ipa
           path: |
@@ -66,7 +68,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git tag -f ipa "$GITHUB_SHA" && git push -f origin ipa
+          # Move a tag "ipa" pela API (o checkout não guarda credenciais, de propósito).
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/ipa" -f sha="$GITHUB_SHA" -F force=true >/dev/null 2>&1 \
+            || gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/ipa -f sha="$GITHUB_SHA" >/dev/null
           SUM=$(cut -d' ' -f1 build/FitCoach-demo-sem-assinatura.ipa.sha256)
           NOTES=$(printf 'Build mais recente, gerada em %s a partir do commit %s.\n\nSHA-256: `%s`\n\nComo instalar: https://github.com/%s/blob/main/docs/IPA.md' "$(date -u '+%d/%m/%Y %H:%M UTC')" "${GITHUB_SHA::7}" "$SUM" "$GITHUB_REPOSITORY")
           if gh release view ipa >/dev/null 2>&1; then
