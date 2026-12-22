@@ -1,39 +1,72 @@
-# Manual TestFlight upload. NOT RUN YET: it needs a paid Apple Developer account. Create a repository *environment* called `testflight`
-# (Settings → Environments), add the secrets there and require a reviewer, so the keys are released only to this job and only after approval:
-# APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (base64 of the .p8), GOOGLE_SERVICE_INFO_PLIST (base64), BACKEND_BASE_URL.
 name: TestFlight
 
-on: workflow_dispatch
+# Roda só quando você pedir (aba Actions → TestFlight → Run workflow) ou ao criar uma tag v*.
+on:
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: "beta = enviar ao TestFlight; certificados = criar certificados (uma vez)"
+        type: choice
+        options: [beta, certificados]
+        default: beta
+  push:
+    tags: ["v*"]
 
 permissions:
   contents: read
 
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
 jobs:
-  upload:
-    runs-on: macos-26
-    environment: testflight
+  beta:
+    runs-on: macos-latest
     timeout-minutes: 60
+    env:
+      DEVELOPMENT_TEAM: ${{ secrets.DEVELOPMENT_TEAM }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+      MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+      MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+      BACKEND_BASE_URL: ${{ secrets.BACKEND_BASE_URL }}
+      GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
+      LANE: ${{ inputs.lane || 'beta' }}
+      BUILD_NUMBER: ${{ github.run_number }}
+      FASTLANE_SKIP_UPDATE_CHECK: "1"
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with: { persist-credentials: false }
-      - run: scripts/ci/select_xcode.sh
-      - run: brew install xcodegen
-      - name: Secrets → files
+      - name: Confere os segredos (sem mostrar valores)
         run: |
-          echo "$GOOGLE_SERVICE_INFO_PLIST" | base64 --decode > App/GoogleService-Info.plist
-          echo "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
-        env:
-          GOOGLE_SERVICE_INFO_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-      - name: Archive and upload
-        run: scripts/testflight.sh --upload
-        env:
-          DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
-          BACKEND_BASE_URL: ${{ secrets.BACKEND_BASE_URL }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
-          BUILD_NUMBER: ${{ github.run_number }}
-      - name: Remove the key material
+          missing=0
+          need="DEVELOPMENT_TEAM ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64 MATCH_GIT_URL MATCH_PASSWORD MATCH_GIT_BASIC_AUTHORIZATION"
+          [ "$LANE" = beta ] && need="$need GOOGLE_SERVICE_INFO_PLIST_BASE64"
+          for v in $need; do
+            if [ -z "${!v}" ]; then echo "::error::Falta o segredo $v (veja docs/TESTFLIGHT.md)"; missing=1; fi
+          done
+          exit $missing
+
+      - uses: actions/checkout@v4
+
+      - name: Xcode mais recente
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)" && xcodebuild -version
+
+      - name: Ferramentas
+        run: brew install xcodegen
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+
+      - name: Firebase de produção (arquivo vem do segredo, nunca do Git)
+        if: env.LANE == 'beta'
+        run: echo "$GOOGLE_SERVICE_INFO_PLIST_BASE64" | base64 --decode > App/GoogleService-Info.plist
+
+      - name: fastlane
+        run: bundle exec fastlane "$LANE"
+
+      - name: Limpa arquivos sensíveis
         if: always()
-        run: rm -f "$RUNNER_TEMP/AuthKey.p8" App/GoogleService-Info.plist
+        run: rm -f App/GoogleService-Info.plist
