@@ -1,4 +1,5 @@
 import Domain
+import SecurityKit
 import Foundation
 
 /// Minimal HTTP seam so the API client is testable without a network.
@@ -9,7 +10,7 @@ public protocol HTTPFetching: Sendable {
 public struct URLSessionFetcher: HTTPFetching {
     private let session: URLSession
 
-    public init(session: URLSession = .shared) {
+    public init(session: URLSession = SecureSession.shared) {
         self.session = session
     }
 

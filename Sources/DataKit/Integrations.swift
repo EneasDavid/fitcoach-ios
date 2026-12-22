@@ -1,4 +1,5 @@
 import Foundation
+import SecurityKit
 import Domain
 
 // Network adapters for the three integrations. None of them holds a secret:
@@ -13,7 +14,7 @@ public protocol HTTPRequesting: Sendable {
 
 public struct URLSessionRequester: HTTPRequesting {
     private let session: URLSession
-    public init(session: URLSession = .shared) { self.session = session }
+    public init(session: URLSession = SecureSession.shared) { self.session = session }
 
     public func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let (data, response) = try await session.data(for: request)
