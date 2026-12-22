@@ -440,3 +440,8 @@ gender and a password → the student has **no workouts** until the personal cre
 - The coached session's changes of exercise are session-only; the plan is edited from "Edit workouts".
 - Not done: in-app account deletion, a health-data consent screen, an accessibility audit of the new screens, the iPad run (by request).
 
+
+
+## Engineering portfolio context
+
+The app is a case study in domain modeling, synchronization and data consistency across local storage and cloud services. Its modular architecture exposes clear boundaries between UI, business rules, persistence and authentication; the documented verification gates provide a basis to discuss reliability rather than assume production readiness. Use synthetic identities and test data in demonstrations. Do not publish real identifiers, body measurements, photos or private Firebase credentials.
