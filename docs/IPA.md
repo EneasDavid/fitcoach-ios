@@ -29,6 +29,10 @@ Use o botão acima no computador (Windows ou Mac). Se quiser conferir a integrid
 2. **Ajustes → Privacidade e Segurança → Modo de Desenvolvedor** → ative e reinicie.
 3. Abra o FitCoach. Entradas da demonstração: **aluno** CPF `390.533.447-05` / senha `demo123`; **personal** CREF `012345-G/AL` / qualquer senha (dados fictícios).
 
+## Atualizações
+
+Quando sai uma build nova, o próprio app avisa ao ser aberto (“Nova versão disponível”) com botões para **reinstalar pelo AltStore ou SideStore** em um toque, ou abrir esta página. A conferência só lê a página pública da release; nenhum dado seu é enviado.
+
 ## Limites da conta gratuita da Apple
 
 - O app **expira em 7 dias**: renove pelo AltStore/SideStore ou instale de novo.
