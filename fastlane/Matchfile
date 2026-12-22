@@ -1,0 +1,6 @@
+# Certificados e perfis ficam num repositório Git PRIVADO separado, criptografados com MATCH_PASSWORD.
+git_url(ENV["MATCH_GIT_URL"])
+storage_mode("git")
+type("appstore")
+app_identifier(["com.fitcoach.app"])
+readonly(true)

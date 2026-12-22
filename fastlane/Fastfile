@@ -1,0 +1,48 @@
+default_platform(:ios)
+
+platform :ios do
+  # Chave da App Store Connect (.p8) vinda dos segredos do CI: nada fica no código.
+  private_lane :asc_key do
+    app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_content: ENV.fetch("ASC_KEY_P8_BASE64"),
+      is_key_content_base64: true,
+      in_house: false
+    )
+  end
+
+  desc "Cria (uma única vez) os certificados e perfis no repositório do match"
+  lane :certificados do
+    setup_ci
+    key = asc_key
+    match(type: "appstore", readonly: false, api_key: key)
+  end
+
+  desc "Compila, assina e envia uma build para o TestFlight"
+  lane :beta do
+    setup_ci # keychain temporário na máquina do CI
+    key = asc_key
+    match(type: "appstore", readonly: true, api_key: key)
+
+    sh("cd .. && xcodegen generate")
+    build = ENV["BUILD_NUMBER"] || Time.now.utc.strftime("%Y%m%d%H%M")
+
+    build_app(
+      project: "FitCoach.xcodeproj",
+      scheme: "FitCoach",
+      configuration: "Release",
+      export_method: "app-store",
+      xcargs: [
+        "CURRENT_PROJECT_VERSION=#{build}",
+        "DEVELOPMENT_TEAM=#{ENV['DEVELOPMENT_TEAM']}",
+        "BACKEND_BASE_URL=#{ENV['BACKEND_BASE_URL']}",
+        "CODE_SIGN_STYLE=Manual",
+        "PROVISIONING_PROFILE_SPECIFIER='match AppStore com.fitcoach.app'"
+      ].join(" "),
+      output_directory: "build/testflight"
+    )
+
+    upload_to_testflight(api_key: key, skip_waiting_for_build_processing: true)
+  end
+end
