@@ -20,7 +20,7 @@ concurrency:
 jobs:
   ipa:
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,23 +30,46 @@ jobs:
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)" && xcodebuild -version
 
       - name: Gera o projeto
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: brew install xcodegen && xcodegen generate
 
+      # Reaproveita a última build: DerivedData e pacotes SPM ficam em cache, então o Xcode
+      # só recompila o que mudou (o Firebase e os pacotes não são compilados de novo).
+      - name: Cache da última build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            build/DerivedData
+            build/SourcePackages
+          key: ipa-dd-${{ runner.os }}-${{ hashFiles('project.yml', 'Package.swift', '**/Package.resolved') }}-${{ github.sha }}
+          restore-keys: |
+            ipa-dd-${{ runner.os }}-${{ hashFiles('project.yml', 'Package.swift', '**/Package.resolved') }}-
+            ipa-dd-${{ runner.os }}-
+
       # Debug de propósito: sem GoogleService-Info.plist o app abre no modo demonstração.
-      # O Release falha sem o plist de produção (proteção do projeto), e nenhum segredo é usado aqui.
-      - name: Compila sem assinatura
+      # SIDELOAD liga o aviso de nova versão; o número da build é o da execução do Actions.
+      - name: Compila sem assinatura (incremental)
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
         run: |
           set -o pipefail
-          xcodebuild archive \
+          xcodebuild build \
             -project FitCoach.xcodeproj -scheme FitCoach -configuration Debug \
-            -destination 'generic/platform=iOS' -archivePath build/FitCoach.xcarchive \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData -clonedSourcePackagesDirPath build/SourcePackages \
+            -skipPackagePluginValidation -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            COMPILER_INDEX_STORE_ENABLE=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS='DEBUG SIDELOAD' \
             | tail -40
 
       - name: Empacota o .ipa
         run: |
-          APP=$(find build/FitCoach.xcarchive/Products/Applications -maxdepth 1 -name '*.app' | head -1)
-          test -n "$APP" || { echo "::error::.app não encontrado no archive"; exit 1; }
+          APP=$(find build/DerivedData/Build/Products/Debug-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          test -n "$APP" || { echo "::error::.app não encontrado"; exit 1; }
           rm -rf build/ipa && mkdir -p build/ipa/Payload
           cp -R "$APP" build/ipa/Payload/
           (cd build/ipa && zip -qry ../FitCoach-demo-sem-assinatura.ipa Payload)
@@ -72,7 +95,7 @@ jobs:
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/ipa" -f sha="$GITHUB_SHA" -F force=true >/dev/null 2>&1 \
             || gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/ipa -f sha="$GITHUB_SHA" >/dev/null
           SUM=$(cut -d' ' -f1 build/FitCoach-demo-sem-assinatura.ipa.sha256)
-          NOTES=$(printf 'Build mais recente, gerada em %s a partir do commit %s.\n\nSHA-256: `%s`\n\nComo instalar: https://github.com/%s/blob/main/docs/IPA.md' "$(date -u '+%d/%m/%Y %H:%M UTC')" "${GITHUB_SHA::7}" "$SUM" "$GITHUB_REPOSITORY")
+          NOTES=$(printf 'Build: %s\n\nBuild mais recente, gerada em %s a partir do commit %s.\n\nSHA-256: `%s`\n\nComo instalar: https://github.com/%s/blob/main/docs/IPA.md' "$GITHUB_RUN_NUMBER" "$(date -u '+%d/%m/%Y %H:%M UTC')" "${GITHUB_SHA::7}" "$SUM" "$GITHUB_REPOSITORY")
           if gh release view ipa >/dev/null 2>&1; then
             gh release edit ipa --title "FitCoach · última build (demo)" --notes "$NOTES" --prerelease
           else
