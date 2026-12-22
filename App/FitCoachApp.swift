@@ -44,6 +44,7 @@ struct RootView: View {
                 for await url in container.router.deepLinks { container.handle(deepLink: url) }
             }
             .onOpenURL { container.handle(deepLink: $0) }
+            .sideloadUpdatePrompt()
     }
 }
 
