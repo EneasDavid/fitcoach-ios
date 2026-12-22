@@ -1,0 +1,71 @@
+name: IPA (sem assinatura)
+
+# Gera um .ipa sem assinatura, de graça, numa máquina macOS do GitHub.
+# Para instalar no iPhone, assine com seu Apple ID gratuito no AltStore, SideStore ou Sideloadly
+# (o app vale 7 dias e depois é só renovar). Veja docs/IPA.md.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # só para anexar o .ipa à release da tag
+
+concurrency:
+  group: ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode mais recente (o app usa APIs do iOS 26)
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)" && xcodebuild -version
+
+      - name: Gera o projeto
+        run: brew install xcodegen && xcodegen generate
+
+      # Debug de propósito: sem GoogleService-Info.plist o app abre no modo demonstração.
+      # O Release falha sem o plist de produção (proteção do projeto), e nenhum segredo é usado aqui.
+      - name: Compila sem assinatura
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project FitCoach.xcodeproj -scheme FitCoach -configuration Debug \
+            -destination 'generic/platform=iOS' -archivePath build/FitCoach.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tail -40
+
+      - name: Empacota o .ipa
+        run: |
+          APP=$(find build/FitCoach.xcarchive/Products/Applications -maxdepth 1 -name '*.app' | head -1)
+          test -n "$APP" || { echo "::error::.app não encontrado no archive"; exit 1; }
+          rm -rf build/ipa && mkdir -p build/ipa/Payload
+          cp -R "$APP" build/ipa/Payload/
+          (cd build/ipa && zip -qry ../FitCoach-demo-sem-assinatura.ipa Payload)
+          ls -lh build/FitCoach-demo-sem-assinatura.ipa
+          shasum -a 256 build/FitCoach-demo-sem-assinatura.ipa | tee build/FitCoach-demo-sem-assinatura.ipa.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FitCoach-ipa
+          path: |
+            build/FitCoach-demo-sem-assinatura.ipa
+            build/FitCoach-demo-sem-assinatura.ipa.sha256
+          retention-days: 30
+
+      - name: Anexa à release da tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            gh release view "$TAG" >/dev/null 2>&1 && break
+            echo "Aguardando a release $TAG…"; sleep 30
+          done
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "Build $TAG" --prerelease
+          gh release upload "$TAG" build/FitCoach-demo-sem-assinatura.ipa build/FitCoach-demo-sem-assinatura.ipa.sha256 --clobber
