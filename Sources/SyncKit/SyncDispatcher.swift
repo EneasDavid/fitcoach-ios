@@ -103,7 +103,8 @@ public actor SyncDispatcher {
                 offlineProbeDelay: TimeInterval = 15,
                 now: @escaping @Sendable () -> Date = { Date() },
                 sleep: @escaping @Sendable (TimeInterval) async throws -> Void = { try await Task.sleep(nanoseconds: UInt64(max($0, 0) * 1_000_000_000)) },
-                random: @escaping @Sendable () -> Double = { Double.random(in: 0..<1) }) {
+                // Jitter do backoff, não é uso criptográfico: o gerador padrão é o correto aqui.
+                random: @escaping @Sendable () -> Double = { Double.random(in: 0..<1) }) { // nosemgrep
         self.queue = queue
         self.gateway = gateway
         self.network = network
@@ -242,7 +243,8 @@ public actor SyncDispatcher {
             if attempt >= backoff.maxAttempts {
                 await deadLetter(mutation, error: error, reason: "retries exhausted", report: &report)
             } else {
-                let delay = max(retryAfter ?? 0, backoff.delay(forAttempt: attempt, random: random()))
+                // Jitter do backoff (não criptográfico).
+                let delay = max(retryAfter ?? 0, backoff.delay(forAttempt: attempt, random: random())) // nosemgrep
                 await queue.reschedule(mutation.id, error: "\(error)", at: now().addingTimeInterval(delay))
                 report.retried += 1
             }
