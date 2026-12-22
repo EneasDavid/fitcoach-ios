@@ -183,6 +183,7 @@ public final class PlanEditorViewModel {
 
     @discardableResult
     public func save() async -> Bool {
+        guard !isSaving else { return false }                         // ignora toque duplo enquanto salva
         isSaving = true
         errorMessage = nil
         defer { isSaving = false }
