@@ -19,8 +19,9 @@ concurrency:
 
 jobs:
   ipa:
-    runs-on: macos-26
-    timeout-minutes: 40
+    # Intel x64: o pool arm64 do plano gratuito vive lotado ("job was not acquired by Runner").
+    runs-on: macos-26-intel
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
