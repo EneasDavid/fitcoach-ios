@@ -20,7 +20,7 @@ public struct SHA256RegistrationKeying: RegistrationKeying {
 public actor RegistrationDirectory: StudentRegistering, FirstAccessService, PasswordResetting {
     private var items: [String: StudentRegistration] = [:]
     private var tickets: [String: String] = [:]                       // token → registration id
-    private var passwordHashes: [String: String] = [:]                // registration id → hash (demo only)
+    private var passwordHashes: [String: String] = [:]                // registration id → PBKDF2 (demo only)
     private var resetCodes: [String: (code: String, expires: Date, attempts: Int)] = [:]
     private var trainerNames: [UserID: String]
     private let keying: any RegistrationKeying
@@ -78,7 +78,7 @@ public actor RegistrationDirectory: StudentRegistering, FirstAccessService, Pass
         registration.weightKg = valid.weightKg
         registration.meta.updatedAt = now()
         items[registration.id] = registration
-        passwordHashes[registration.id] = SHA256.hash(data: Data(password.utf8)).map { String(format: "%02x", $0) }.joined()
+        passwordHashes[registration.id] = PasswordHashing.hash(password)
         tickets[ticket.token] = nil                                    // one use
         return SignedInUser(userID: studentID, role: .student, displayName: registration.fullName)
     }
@@ -86,8 +86,8 @@ public actor RegistrationDirectory: StudentRegistering, FirstAccessService, Pass
     /// Demo sign-in with the CPF and password chosen at first access. `nil` = no registration for this CPF (the caller decides what that means).
     public func signIn(cpf: String, password: String) async throws -> SignedInUser? {
         guard let digits = try? RegistrationRules.cpf(cpf), let registration = items[keying.key(forCPF: digits)] else { return nil }
-        let hash = SHA256.hash(data: Data(password.utf8)).map { String(format: "%02x", $0) }.joined()
-        guard registration.status == .active, let studentID = registration.studentID, passwordHashes[registration.id] == hash else {
+        guard registration.status == .active, let studentID = registration.studentID,
+              PasswordHashing.verify(password, against: passwordHashes[registration.id]) else {
             throw AuthenticationError.invalidCredentials
         }
         return SignedInUser(userID: studentID, role: .student, displayName: registration.fullName)
@@ -103,7 +103,7 @@ public actor RegistrationDirectory: StudentRegistering, FirstAccessService, Pass
                                          studentID: studentID, email: email, age: age, gender: gender, heightCm: heightCm, weightKg: weightKg,
                                          createdAt: moment,
                                          meta: SyncMetadata(updatedAt: moment, lastWriterDeviceID: "directory", state: .synced))
-        passwordHashes[key] = SHA256.hash(data: Data(password.utf8)).map { String(format: "%02x", $0) }.joined()
+        passwordHashes[key] = PasswordHashing.hash(password)
     }
 
     // MARK: Forgot password (demo: no mailbox, so the code is a known constant the screen displays — production never does this)
@@ -135,7 +135,7 @@ public actor RegistrationDirectory: StudentRegistering, FirstAccessService, Pass
             resetCodes[registration.id] = entry
             throw RegistrationError.invalidCode
         }
-        passwordHashes[registration.id] = SHA256.hash(data: Data(newPassword.utf8)).map { String(format: "%02x", $0) }.joined()
+        passwordHashes[registration.id] = PasswordHashing.hash(newPassword)
         resetCodes[registration.id] = nil                              // one use
     }
 
