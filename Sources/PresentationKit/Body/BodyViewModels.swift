@@ -183,7 +183,7 @@ public final class StudentBodyViewModel {
 
     @discardableResult
     public func save() async -> Bool {
-        guard canEdit, let trainerID else { return false }
+        guard !isSaving, canEdit, let trainerID else { return false }   // ignora toque duplo enquanto salva
         guard let checkpoint = draft.checkpoint(studentID: studentID, trainerID: trainerID, planID: planID, deviceID: deviceID) else {
             errorMessage = String(localized: "Check the numbers you typed.")
             return false
