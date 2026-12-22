@@ -15,6 +15,13 @@ wires them to Firebase and the OS.
 **FitCoach** é um app iOS para personal trainers e alunos: o personal cadastra o aluno (CPF + nome), monta os treinos, acompanha a evolução (métricas, histórico por dia,
 medidas corporais, fotos) e pode **executar o treino junto com o aluno**; o aluno treina, vê o histórico em calendário e compartilha cartões no feed.
 
+### Baixar e instalar no iPhone (grátis)
+
+[![Baixar IPA](https://img.shields.io/badge/baixar-FitCoach.ipa-0a7d4f?logo=apple)](https://github.com/EneasDavid/fitcoach-ios/releases/download/ipa/FitCoach-demo-sem-assinatura.ipa)
+
+- **[Baixar a última versão do .ipa](https://github.com/EneasDavid/fitcoach-ios/releases/download/ipa/FitCoach-demo-sem-assinatura.ipa)**: o link aponta sempre para a build mais recente (atualizada a cada mudança no app).
+- **[Como instalar sem pagar a conta da Apple](docs/IPA.md)**: passo a passo com Sideloadly, AltStore ou SideStore.
+
 ### Capturas de tela
 Simulador de iPhone em **modo demonstração** (dados de exemplo, em português). O *Resumo* do personal, o *histórico completo por dia*, *Executar treino* e *Corpo* foram
 criados depois destas capturas e ainda não têm imagem.
