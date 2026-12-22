@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   ipa:
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
 
       - name: Xcode mais recente (o app usa APIs do iOS 26)
-        run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)" && xcodebuild -version
+        run: scripts/ci/select_xcode.sh
 
       - name: Gera o projeto
         env:
@@ -43,10 +43,10 @@ jobs:
           path: |
             build/DerivedData
             build/SourcePackages
-          key: ipa-dd-${{ runner.os }}-${{ hashFiles('project.yml', 'Package.swift', '**/Package.resolved') }}-${{ github.sha }}
+          key: ipa-v2-${{ runner.os }}-${{ hashFiles('project.yml', 'Package.swift', '**/Package.resolved') }}-${{ github.sha }}
           restore-keys: |
-            ipa-dd-${{ runner.os }}-${{ hashFiles('project.yml', 'Package.swift', '**/Package.resolved') }}-
-            ipa-dd-${{ runner.os }}-
+            ipa-v2-${{ runner.os }}-${{ hashFiles('project.yml', 'Package.swift', '**/Package.resolved') }}-
+            ipa-v2-${{ runner.os }}-
 
       # Debug de propósito: sem GoogleService-Info.plist o app abre no modo demonstração.
       # SIDELOAD liga o aviso de nova versão; o número da build é o da execução do Actions.
@@ -55,16 +55,20 @@ jobs:
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           set -o pipefail
-          xcodebuild build \
-            -project FitCoach.xcodeproj -scheme FitCoach -configuration Debug \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath build/DerivedData -clonedSourcePackagesDirPath build/SourcePackages \
-            -skipPackagePluginValidation -skipMacroValidation \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            COMPILER_INDEX_STORE_ENABLE=NO ONLY_ACTIVE_ARCH=YES ARCHS=arm64 \
-            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
-            SWIFT_ACTIVE_COMPILATION_CONDITIONS='DEBUG SIDELOAD' \
-            | tail -40
+          build() {
+            xcodebuild build \
+              -project FitCoach.xcodeproj -scheme FitCoach -configuration Debug \
+              -destination 'generic/platform=iOS' \
+              -derivedDataPath build/DerivedData -clonedSourcePackagesDirPath build/SourcePackages \
+              -skipPackagePluginValidation -skipMacroValidation \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+              COMPILER_INDEX_STORE_ENABLE=NO \
+              CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+              SWIFT_ACTIVE_COMPILATION_CONDITIONS='DEBUG SIDELOAD' \
+              | tail -60
+          }
+          # Se o cache estiver inconsistente, descarta e compila do zero uma vez.
+          build || { echo "::warning::Build incremental falhou; recompilando sem cache."; rm -rf build/DerivedData build/SourcePackages; build; }
 
       - name: Empacota o .ipa
         run: |

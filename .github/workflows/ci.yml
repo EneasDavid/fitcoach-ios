@@ -9,6 +9,7 @@ on:
   pull_request:
   push:
     branches: [main]
+    paths-ignore: ["**/*.md", "docs/**", ".github/workflows/ipa.yml", ".github/workflows/testflight.yml"]
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
@@ -24,7 +25,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Só a versão mais nova de main importa: um push novo cancela a execução anterior e libera o Mac da fila.
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 defaults:
   run:
