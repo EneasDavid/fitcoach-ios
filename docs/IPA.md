@@ -1,24 +1,46 @@
-# IPA grátis (sem conta paga da Apple)
+# Instalar o FitCoach no iPhone (grátis)
 
-## 1. Gerar o .ipa
+**[⬇️ Baixar a última versão (.ipa)](https://github.com/EneasDavid/fitcoach-ios/releases/download/ipa/FitCoach-demo-sem-assinatura.ipa)** · [ver data, commit e SHA-256](https://github.com/EneasDavid/fitcoach-ios/releases/tag/ipa)
 
-- Aba **Actions → IPA (sem assinatura) → Run workflow**, ou crie uma tag: `git tag v0.3.0 && git push --tags`.
-- Em ~10 minutos, baixe o arquivo em **Artifacts** (`FitCoach-ipa`) ou, se foi por tag, na página da **Release**.
+O link acima aponta **sempre para a build mais recente**: a cada mudança no app, o GitHub Actions compila de novo numa máquina macOS e troca o arquivo.
 
-O build é **Debug** e abre no **modo demonstração** (dados de exemplo, nada vai para a nuvem). Nenhum segredo é usado.
+> É a versão de **demonstração**: abre com dados de exemplo e não envia nada para a nuvem.
+> O arquivo vem **sem assinatura**; você assina com o seu Apple ID gratuito no passo 2.
 
-## 2. Instalar no seu iPhone com Apple ID gratuito
+## 1. Baixe o arquivo
 
-Use um destes, no Windows ou no Mac:
+Use o botão acima no computador (Windows ou Mac). Se quiser conferir a integridade, compare com o SHA-256 da página da build.
 
-- **Sideloadly** (sideloadly.io): conecte o iPhone no cabo, arraste o .ipa, entre com seu Apple ID e clique em *Start*.
-- **AltStore** (altstore.io) ou **SideStore** (sidestore.io): instalam e **renovam pelo Wi-Fi**.
+## 2. Instale com um destes programas
 
-Depois, no iPhone: *Ajustes → Geral → VPN e Gerenciamento de Dispositivos* → confie no seu Apple ID, e ative o *Modo de Desenvolvedor* em *Ajustes → Privacidade e Segurança*.
+### Opção A — Sideloadly (mais simples, com cabo)
+1. Instale o **Sideloadly** (sideloadly.io) e o **iTunes** (no Windows).
+2. Ligue o iPhone no cabo e toque em **Confiar** no aparelho.
+3. Arraste o `.ipa` para o Sideloadly, digite seu **Apple ID** e clique em **Start**.
 
-## Limites da conta gratuita
+### Opção B — AltStore ou SideStore (renova sozinho pelo Wi-Fi)
+1. Instale o **AltServer** no computador (altstore.io) ou siga o guia do **SideStore** (sidestore.io).
+2. Instale o AltStore/SideStore no iPhone pelo computador.
+3. No iPhone, abra o AltStore/SideStore → **My Apps → +** → escolha o `.ipa`.
 
-- O app **expira em 7 dias** (renove pelo AltStore/SideStore ou reinstale).
+## 3. Libere o app no iPhone
+
+1. **Ajustes → Geral → VPN e Gerenciamento de Dispositivos** → toque no seu Apple ID → **Confiar**.
+2. **Ajustes → Privacidade e Segurança → Modo de Desenvolvedor** → ative e reinicie.
+3. Abra o FitCoach. Entradas da demonstração: **aluno** CPF `390.533.447-05` / senha `demo123`; **personal** CREF `012345-G/AL` / qualquer senha (dados fictícios).
+
+## Limites da conta gratuita da Apple
+
+- O app **expira em 7 dias**: renove pelo AltStore/SideStore ou instale de novo.
 - No máximo **3 apps** instalados assim ao mesmo tempo.
-- Funciona só nos **seus** aparelhos: não serve para distribuir a outras pessoas (para isso existe o TestFlight, que exige a conta paga).
-- Use uma senha de app ou um Apple ID secundário nessas ferramentas, se preferir não usar o principal.
+- Só funciona nos **seus** aparelhos. Para distribuir a outras pessoas existe o TestFlight ([docs/TESTFLIGHT.md](TESTFLIGHT.md)), que exige a conta paga.
+- Se preferir, use um Apple ID secundário nesses programas.
+
+## Problemas comuns
+
+| Mensagem | O que fazer |
+|---|---|
+| “Desenvolvedor não confiável” | Passo 3.1 |
+| “Este app não está mais disponível” | Passaram os 7 dias: renove ou reinstale |
+| Limite de apps / IDs | Remova outro app instalado por sideload |
+| O iPhone não aparece no Sideloadly | Instale o iTunes (Windows), troque o cabo e toque em Confiar |
