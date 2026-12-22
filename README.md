@@ -83,7 +83,7 @@ swift test
 ```bash
 (cd firebase && npm ci && npm test)
 ```
-   O terceiro precisa de **Java 21** (o emulador do Firestore). Os testes de interface rodam pelo Xcode (⌘U) num simulador de **iPhone**.
+   O terceiro precisa de **Java 25** (o emulador do Firestore). Os testes de interface rodam pelo Xcode (⌘U) num simulador de **iPhone**.
 4. Opcional: `cp .env.example .env` e preencha o que for usar (TestFlight, URL do backend). Para o banco de dados real, veja a seção acima.
 5. O projeto fica no Git; **nada de chave ou senha** deve ser copiado: leve só o repositório. Para colocar num iPhone de verdade ou no TestFlight é preciso uma conta paga da Apple (`scripts/testflight.sh --check`).
 
