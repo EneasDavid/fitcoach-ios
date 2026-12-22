@@ -1,3 +1,4 @@
+import SecurityKit
 import SwiftUI
 
 /// Avisa, ao abrir o app, que há uma build mais nova do .ipa de demonstração.
@@ -34,7 +35,7 @@ final class SideloadUpdateChecker {
               let installed = Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") else { return }
         var request = URLRequest(url: Self.releaseAPI, timeoutInterval: 8)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        guard let result = try? await URLSession.shared.data(for: request),
+        guard let result = try? await SecureSession.shared.data(for: request),
               (result.1 as? HTTPURLResponse)?.statusCode == 200,
               let latest = Self.buildNumber(inRelease: result.0),
               latest > installed else { return }
