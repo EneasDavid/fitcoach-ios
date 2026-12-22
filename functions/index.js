@@ -4,7 +4,11 @@
 // no Strava/Google credentials) — see README → "Verification status".
 
 const crypto = require('node:crypto');
-const admin = require('firebase-admin');
+// firebase-admin 13+ só tem a API modular (admin.firestore() e admin.auth() foram removidos).
+const { initializeApp } = require('firebase-admin/app');
+const { getFirestore, FieldValue } = require('firebase-admin/firestore');
+const { getAuth } = require('firebase-admin/auth');
+const { getAppCheck } = require('firebase-admin/app-check');
 const { onRequest } = require('firebase-functions/v2/https');
 const { onDocumentCreated } = require('firebase-functions/v2/firestore');
 const { setGlobalOptions } = require('firebase-functions/v2');
@@ -17,9 +21,8 @@ const { authenticate } = require('./lib/http');
 const reg = require('./lib/registrations');
 const pr = require('./lib/passwordReset');
 
-admin.initializeApp();
-const db = admin.firestore();
-const { FieldValue } = admin.firestore;
+initializeApp();
+const db = getFirestore();
 
 // Brazilian users → keep compute near them. (Choose the Firestore location to match when creating the database.)
 setGlobalOptions({ region: 'southamerica-east1', maxInstances: 10 });
@@ -41,8 +44,8 @@ const APP_SCHEME = 'fitcoach';
 // ---------- helpers ----------
 
 const verifiers = {
-  verifyIdToken: (token) => admin.auth().verifyIdToken(token),
-  verifyAppCheck: (token) => admin.appCheck().verifyToken(token),
+  verifyIdToken: (token) => getAuth().verifyIdToken(token),
+  verifyAppCheck: (token) => getAppCheck().verifyToken(token),
 };
 
 function json(res, status, body) {
@@ -373,7 +376,7 @@ exports.completeRegistration = onRequest({ secrets: [REGISTRATION_SECRET] }, asy
 
   let user;
   try {
-    user = await admin.auth().createUser({ email: tokenSnapshot.get('alias'), password: valid.password, displayName: registration.get('fullName') });
+    user = await getAuth().createUser({ email: tokenSnapshot.get('alias'), password: valid.password, displayName: registration.get('fullName') });
   } catch (error) {
     if (error.code === 'auth/email-already-exists') return json(res, 409, { error: 'already-claimed' });
     throw error;
@@ -399,11 +402,11 @@ exports.completeRegistration = onRequest({ secrets: [REGISTRATION_SECRET] }, asy
       tx.delete(tokenRef);                                                    // one use
     });
   } catch (error) {
-    await admin.auth().deleteUser(user.uid).catch(() => {});                  // don't leave a half-made account behind
+    await getAuth().deleteUser(user.uid).catch(() => {});                  // don't leave a half-made account behind
     if (error.message === 'already-claimed') return json(res, 409, { error: 'already-claimed' });
     throw error;
   }
-  json(res, 200, { userId: user.uid, displayName: registration.get('fullName'), customToken: await admin.auth().createCustomToken(user.uid) });
+  json(res, 200, { userId: user.uid, displayName: registration.get('fullName'), customToken: await getAuth().createCustomToken(user.uid) });
 });
 
 /** CPF/CREF → opaque login name. Computed for ANY input, with no lookup: it reveals nothing about who is registered. */
@@ -466,8 +469,8 @@ exports.confirmPasswordReset = onRequest({ secrets: [REGISTRATION_SECRET] }, asy
   });
   if (!outcome.ok) return outcome.reason === 'locked' ? json(res, 429, { error: 'locked' }) : json(res, 400, { error: 'invalid-code' });
 
-  await admin.auth().updateUser(outcome.uid, { password: req.body.password });
-  await admin.auth().revokeRefreshTokens(outcome.uid);                                      // whoever had the old password is signed out
+  await getAuth().updateUser(outcome.uid, { password: req.body.password });
+  await getAuth().revokeRefreshTokens(outcome.uid);                                      // whoever had the old password is signed out
   json(res, 200, { ok: true });
 });
 
