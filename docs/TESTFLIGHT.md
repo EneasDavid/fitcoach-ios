@@ -1,35 +1,39 @@
-# Getting FitCoach onto TestFlight
+# Publicar no TestFlight sem Xcode no seu computador
 
-I can't upload for you: it needs your Apple Developer account, signing and an App Store Connect record. Everything else is ready.
+O GitHub Actions compila o app numa máquina macOS na nuvem, assina com o **fastlane match** e envia para o **TestFlight**. Você não precisa de Mac nem de Xcode.
 
-## Once, in your Apple account
-1. **Apple Developer Program** membership (paid). Note your **Team ID**.
-2. **Identifiers** → App ID `com.fitcoach.app` (change the bundle id in `project.yml` if you prefer another) with *Sign in with Apple*.
-3. **App Store Connect** → My Apps → **+** → New App (same bundle id). Fill the privacy answers to match `App/PrivacyInfo.xcprivacy`
-   (fitness + health data, e-mail, other user content; location is **not** collected — it stays on the device).
-4. **App Store Connect API key** (Users and Access → Integrations): download the `.p8`, note *Key ID* and *Issuer ID*.
-5. **Firebase**: a *production* project, Firestore in a region near your users (`southamerica-east1` for Brazil), App Check with App Attest,
-   rules deployed (`firebase deploy --only firestore:rules,firestore:indexes`), functions deployed with their secrets.
-   Download **`App/GoogleService-Info.plist`** (git-ignored — never commit it).
-6. **Export compliance**: the app only uses OS-provided encryption (TLS, CryptoKit). Decide the `ITSAppUsesNonExemptEncryption` answer with
-   whoever owns compliance — it is a legal declaration, so it is deliberately not preset.
+## Uma vez só
 
-## Per build
-```bash
-# dry run — archives and exports an .ipa, uploads nothing
-DEVELOPMENT_TEAM=ABCDE12345 scripts/testflight.sh
+1. **Conta Apple Developer** (US$ 99/ano): developer.apple.com/programs.
+2. **App no App Store Connect**: Apps → “+” → bundle id `com.fitcoach.app`.
+3. **Chave da API** (App Store Connect → Usuários e acesso → Integrações → Chaves, papel *App Manager*). Baixe o `.p8` (só dá para baixar uma vez).
+4. **Repositório privado para os certificados**, por exemplo `EneasDavid/fitcoach-certificados` (vazio, privado).
+5. **Token do GitHub** com acesso só a esse repositório (fine-grained, Contents: read/write).
+6. **Segredos** em *Settings → Secrets and variables → Actions* deste repositório:
 
-# upload to TestFlight
-DEVELOPMENT_TEAM=ABCDE12345 ASC_KEY_ID=XXXX ASC_ISSUER_ID=xxxxxxxx-… ASC_KEY_PATH=~/keys/AuthKey_XXXX.p8 \
-SPOTIFY_CLIENT_ID=… BACKEND_BASE_URL=https://southamerica-east1-<project>.cloudfunctions.net \
-  scripts/testflight.sh --upload
-```
-After processing (5–30 min) the build shows up in **TestFlight**; add internal testers (up to 100, no review) or an external group
-(first build needs *Beta App Review*).
+| Segredo | O que colocar |
+|---|---|
+| `DEVELOPMENT_TEAM` | Team ID de 10 caracteres (developer.apple.com → Membership) |
+| `ASC_KEY_ID` | Key ID da chave da API |
+| `ASC_ISSUER_ID` | Issuer ID (mesma página) |
+| `ASC_KEY_P8_BASE64` | conteúdo do `.p8` em base64: `base64 -i AuthKey_XXXX.p8` |
+| `MATCH_GIT_URL` | `https://github.com/EneasDavid/fitcoach-certificados.git` |
+| `MATCH_PASSWORD` | uma senha forte que você inventa (criptografa os certificados) |
+| `MATCH_GIT_BASIC_AUTHORIZATION` | `base64` de `EneasDavid:SEU_TOKEN` |
+| `GOOGLE_SERVICE_INFO_PLIST_BASE64` | `GoogleService-Info.plist` de produção em base64 |
+| `BACKEND_BASE_URL` | URL das Cloud Functions (opcional) |
 
-## Known gaps before a real beta
-- **Sign-in**: CPF/CREF recognition and routing work, but production has no CPF/CREF → account backend yet
-  (`UnconfiguredAuthenticationService`). Testers can't log in on a production build until that exists.
-- **Trainer area**: a placeholder.
-- The integrations (Spotify, Strava, Places) switch themselves off when their ids / `BACKEND_BASE_URL` are empty.
-- `.github/workflows/testflight.yml` is a manual workflow and has not been run.
+7. **Criar os certificados** (uma vez): na aba *Actions → TestFlight → Run workflow*, escolha **certificados**. Depois disso, use sempre **beta**.
+
+## Toda vez que quiser uma build nova
+
+- *Actions → TestFlight → Run workflow* (opção **beta**), **ou**
+- crie uma tag: `git tag v0.3.0 && git push --tags`.
+
+Em 5 a 30 minutos a build aparece em App Store Connect → TestFlight. Convide testadores por e-mail ou link público; eles instalam pelo app **TestFlight** no iPhone.
+
+## Segurança
+
+- Nenhum segredo fica no código: tudo vem de *Secrets* do GitHub, e o plist do Firebase é apagado ao fim do job.
+- O workflow só roda quando você pede ou cria uma tag, e falha antes de tudo se faltar algum segredo.
+- Os certificados ficam criptografados no repositório privado do match.
