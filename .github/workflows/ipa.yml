@@ -44,10 +44,10 @@ jobs:
           path: |
             build/DerivedData
             build/SourcePackages
-          key: ipa-v2-${{ runner.os }}-${{ hashFiles('project.yml', 'Package.swift', '**/Package.resolved') }}-${{ github.sha }}
+          key: ipa-v3-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('project.yml', 'Package.swift', '**/Package.resolved') }}-${{ github.sha }}
           restore-keys: |
-            ipa-v2-${{ runner.os }}-${{ hashFiles('project.yml', 'Package.swift', '**/Package.resolved') }}-
-            ipa-v2-${{ runner.os }}-
+            ipa-v3-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('project.yml', 'Package.swift', '**/Package.resolved') }}-
+            ipa-v3-${{ runner.os }}-${{ runner.arch }}-
 
       # Debug de propósito: sem GoogleService-Info.plist o app abre no modo demonstração.
       # SIDELOAD liga o aviso de nova versão; o número da build é o da execução do Actions.
@@ -65,7 +65,7 @@ jobs:
               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
               COMPILER_INDEX_STORE_ENABLE=NO \
               CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
-              SWIFT_ACTIVE_COMPILATION_CONDITIONS='DEBUG SIDELOAD' \
+              FITCOACH_EXTRA_SWIFT_CONDITIONS=SIDELOAD \
               | tail -60
           }
           # Se o cache estiver inconsistente, descarta e compila do zero uma vez.
