@@ -125,9 +125,19 @@ public struct SongLinkSheet: View {
                     .keyboardType(.URL)
                     #endif
                     .submitLabel(.done)
-                    .padding(.horizontal, 14).frame(minHeight: 50)
-                    .background(Theme.field, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .accessibilityIdentifier("song-link")
+                    .padding(.leading, 14).padding(.trailing, model.text.isEmpty ? 14 : 44).frame(minHeight: 50)
+                    .background(Theme.field, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(alignment: .trailing) {
+                        if !model.text.isEmpty {
+                            Button { model.text = "" } label: {
+                                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary).frame(width: 44, height: 50).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(String(localized: "Clear link"))
+                            .accessibilityIdentifier("song-link-clear")
+                        }
+                    }
                 // The system's own paste button: it reads the clipboard because the student tapped it, so iOS doesn't ask for permission.
                 PasteButton(payloadType: String.self) { strings in
                     guard let first = strings.first else { return }

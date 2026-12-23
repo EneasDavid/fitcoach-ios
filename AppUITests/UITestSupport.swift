@@ -59,7 +59,14 @@ class FitCoachUITestCase: XCTestCase {
         }
         XCTAssertTrue(avatar.waitForExistence(timeout: 10))
         avatar.tap()
-        app.buttons["log-out"].tap()
+        tapLogOut()
+    }
+
+    /// "Log out" is the last row of a lazy list: on a short phone it only exists once the list has been scrolled.
+    func tapLogOut() {
+        let button = app.buttons["log-out"]
+        if !button.waitForExistence(timeout: 3) || !button.isHittable { app.swipeUp() }
+        button.tap()
     }
 
     func signIn(_ identifier: String, password: String) {

@@ -200,8 +200,8 @@ final class StudentWorkoutFlowUITests: FitCoachUITestCase {
         XCTAssertFalse(app.buttons["song-add"].exists)
 
         let field = app.textFields["song-link"]
+        app.buttons["song-link-clear"].tap()
         field.tap()
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 60))
         field.typeText("https://www.deezer.com/br/track/3135556")
         XCTAssertTrue(app.buttons["song-add"].waitForExistence(timeout: 5))
         attach("song-link")
@@ -276,7 +276,7 @@ final class StudentWorkoutFlowUITests: FitCoachUITestCase {
         app.buttons["open-profile"].tap()
         XCTAssertTrue(app.staticTexts["profile-name"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["profile-name"].label, "Aluno Demo")
-        app.buttons["log-out"].tap()
+        tapLogOut()
 
         // Signed out → the sign-in screen. A CPF opens the student's area; the field says so as you type.
         let identifier = app.textFields["sign-in-identifier"]
@@ -297,7 +297,7 @@ final class StudentWorkoutFlowUITests: FitCoachUITestCase {
         XCTAssertTrue(app.buttons["start-workout"].waitForExistence(timeout: 15))
         app.tabBars.buttons["Feed"].tap()
         app.buttons["open-profile"].tap()
-        app.buttons["log-out"].tap()
+        tapLogOut()
 
         let identifier = app.textFields["sign-in-identifier"]
         XCTAssertTrue(identifier.waitForExistence(timeout: 10))

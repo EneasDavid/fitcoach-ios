@@ -179,18 +179,35 @@ public struct ProfileView: View {
                     } header: { Text(String(localized: "Your trainer")) }
                 }
 
-                if let bodyModel {
+                // One group, so "Log out" stays on screen without scrolling.
+                if bodyModel != nil || privacyModel != nil || onOpenConnections != nil {
                     Section {
-                        NavigationLink {
-                            BodyView(model: bodyModel)
-                        } label: {
-                            HStack {
-                                Text(String(localized: "Body"))
-                                Spacer()
-                                Text(verbatim: Self.bodySummary(bodyModel.snapshot)).foregroundStyle(.secondary).lineLimit(1)
+                        if let bodyModel {
+                            NavigationLink {
+                                BodyView(model: bodyModel)
+                            } label: {
+                                HStack {
+                                    Text(String(localized: "Body"))
+                                    Spacer()
+                                    Text(verbatim: Self.bodySummary(bodyModel.snapshot)).foregroundStyle(.secondary).lineLimit(1)
+                                }
                             }
+                            .accessibilityIdentifier("open-body")
                         }
-                        .accessibilityIdentifier("open-body")
+                        if let onOpenConnections {
+                            Button {
+                                dismiss()
+                                onOpenConnections()
+                            } label: {
+                                HStack { Text(String(localized: "Connections")); Spacer(); Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary) }
+                            }
+                            .foregroundStyle(.primary)
+                            .accessibilityIdentifier("open-connections")
+                        }
+                        if let privacyModel {
+                            NavigationLink { PrivacyView(model: privacyModel) } label: { Text(String(localized: "Privacy and my data")) }
+                                .accessibilityIdentifier("open-privacy")
+                        }
                     }
                 }
 
@@ -204,24 +221,6 @@ public struct ProfileView: View {
                     }
                 }
 
-                if let onOpenConnections {
-                    Section {
-                        Button {
-                            dismiss()
-                            onOpenConnections()
-                        } label: {
-                            HStack { Text(String(localized: "Connections")); Spacer(); Image(systemName: "chevron.right").font(.footnote).foregroundStyle(.tertiary) }
-                        }
-                        .foregroundStyle(.primary)
-                        .accessibilityIdentifier("open-connections")
-                    }
-                }
-                if let privacyModel {
-                    Section {
-                        NavigationLink { PrivacyView(model: privacyModel) } label: { Text(String(localized: "Privacy and my data")) }
-                            .accessibilityIdentifier("open-privacy")
-                    }
-                }
                 Section {
                     Button(String(localized: "Log out"), role: .destructive) { Task { await model.requestLogout() } }
                         .accessibilityIdentifier("log-out")
