@@ -6,7 +6,25 @@ project uses [Semantic Versioning](https://semver.org/). Versions below **1.0.0*
 
 ## [Unreleased]
 
+### Added
+- **Songs by link**: paste a Spotify, Deezer or YouTube Music link and the song goes on a card with its cover, title and artist. No account or key needed.
+- **Last.fm** as an automatic source next to Spotify, and **Test the connection**, which asks the connected service for the last song on the spot.
+- **Card designs**: four layouts, five colours, story or post size, with or without numbers and songs, previewed live before sharing.
+- **First steps** on Today, with progress.
+- **Privacy**: explicit health-data consent at first access, a copy of the data as JSON, and in-app account deletion with server-side erasure (`deleteAccount`).
+- **LGPD gate** in CI (`scripts/ci/lgpd_check.py`, `docs/lgpd/`) and a weekly check against the real music services.
+
+### Fixed
+- The share sheet's *Save Image* would have stopped the app: the photo-library text was missing.
+- Signing out left the Spotify session in the Keychain for the next person on the phone.
+- WhatsApp received only text; it now receives the card. Instagram works without a Meta App ID.
+- VoiceOver read a whole card, buttons included, as one element.
+- Missing Portuguese translations in the new-version alert, which had been failing CI on `main`.
+
 ### Changed
+- `completeRegistration` refuses a registration without `consentVersion`.
+- The caption that goes with a card has no emoji and carries the song's link.
+- The feed draws 15 cards at a time and keeps decoded photos in memory.
 - A **Debug** build without `App/GoogleService-Info.plist` now opens in the in-memory demo mode instead of crashing in `FirebaseApp.configure()`, so a fresh clone runs
   with no Firebase project. **Release** builds never fall back (a missing plist stays a hard failure). `-UITestMode` still forces the demo.
 

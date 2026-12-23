@@ -19,7 +19,7 @@ concurrency:
 jobs:
   live:
     name: "[macOS] Real answers from the music services"
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 20
     env:
       FITCOACH_LIVE_MUSIC: "1"

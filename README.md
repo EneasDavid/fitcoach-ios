@@ -95,6 +95,14 @@ Versões **0.y.z são pré-releases** (desenvolvimento inicial); a linha **está
 pelo `release.yml`, o código-fonte, um SBOM (CycloneDX) e checksums. A aba *Packages* do GitHub fica vazia de propósito: o GitHub Packages não hospeda pacotes Swift (o SwiftPM usa as
 tags do repositório) e este projeto vai para o TestFlight, não para um registro. Detalhes em `docs/RELEASING.md`.
 
+### Música e compartilhamento
+O aluno cola um link do **Spotify, Deezer ou YouTube Music** e a música vai para o card, sem conta nem chave. As músicas automáticas vêm do **Spotify** ou do **Last.fm**
+e precisam de um identificador público seu. Passo a passo em [`docs/MUSICA.md`](docs/MUSICA.md).
+
+### Privacidade (LGPD)
+Consentimento para dados de saúde, cópia dos dados e exclusão de conta estão no app, e a CI reprova mudanças que saiam do inventário: [`docs/lgpd/`](docs/lgpd/README.md).
+O relatório da revisão está em [`docs/AUDITORIA.md`](docs/AUDITORIA.md).
+
 ### Segurança e licença
 - Política de segurança e como reportar uma vulnerabilidade em particular: [`SECURITY.md`](SECURITY.md). O pipeline de segurança (OWASP) está descrito em [`docs/SECURITY_CI.md`](docs/SECURITY_CI.md).
 - Licença: **todos os direitos reservados** (© 2026 David Ferreira), em [`LICENSE`](LICENSE).
@@ -281,7 +289,7 @@ local-notification alert, prefill from last session, and per-set persistence.
 | M3 Authn/authz | Firebase Auth; **rules never trust client `role`** — trainer access only via server-written `trainerLinks`; App Check (App Attest) | `firestore.rules`, `FirebaseBootstrap` | ✅ rules (35 emulator tests); App Check ❌ |
 | M4 Input/output validation | Domain validation (RPE 1–10, body-comp ranges, clamped loads/reps, cardio inputs) **and** shape/range checks in rules | entities, VMs, rules | ✅ |
 | M5 Communication | ATS (no exceptions) + SPKI pinning for first-party `URLSession` traffic (current + backup pin, fail-closed; system trust is always evaluated first) | `CertificatePinning` | ✅ pin hashes match OpenSSL |
-| M6 Privacy | On-device-only location, selected gyms only, privacy manifest, no analytics/ad SDKs (no health data is logged — keep it that way, or use `os.Logger` with `.private`); health-data consent + in-app account deletion with server erasure are **required before launch** | `GeofenceArrivalDetector`, `PrivacyInfo.xcprivacy` | — |
+| M6 Privacy | On-device-only location, selected gyms only, privacy manifest, no analytics/ad SDKs (no health data is logged — keep it that way, or use `os.Logger` with `.private`); explicit health-data consent, data export and in-app deletion with server erasure; `lgpd_check.py` gates CI | `GeofenceArrivalDetector`, `PrivacyInfo.xcprivacy` | — |
 | M7 Binary protections | App Attest via App Check. Jailbreak detection deliberately not included (easily bypassed; adds false positives) | `FirebaseBootstrap` | — |
 | M8 Misconfiguration | Rules default-deny, no hard deletes, minimal entitlements/background modes, script sandboxing | rules, `project.yml` | — |
 | M9 Data storage | **AES-256-GCM field encryption** of every record and queued mutation; plaintext only for non-sensitive query columns; file protection `completeUntilFirstUserAuthentication` (so background sync works while locked); excluded from backups; **crypto-shredding on sign-out** | `FieldCipher`, `SealedRecordStore`, `SwiftDataStores` | ✅ (ciphertext on "disk", row-swap detection, shredding) |
@@ -330,8 +338,8 @@ What only you can provide:
    reading that collection). Without it the reset request succeeds but no e-mail is ever sent.
 5. **Export compliance** (`ITSAppUsesNonExemptEncryption`) and the privacy answers: decide with your compliance owner; `App/PrivacyInfo.xcprivacy` lists
    name, user id, e-mail, photos, fitness and health data (height, weight, BMI, bioimpedance) — review it, and the CPF question noted in the file.
-6. Before **external** testers / the App Store (not needed for internal TestFlight): in-app account deletion with server-side erasure and an explicit
-   health-data consent screen — **neither exists yet**.
+6. Before **external** testers / the App Store: fill in the controller and contact in `docs/lgpd/inventory.json`, publish a privacy policy, and go through the
+   open items in [`docs/lgpd/README.md`](docs/lgpd/README.md). Account deletion covers students; a trainer's account is still removed by hand.
 
 Then:
 
@@ -445,7 +453,7 @@ gender and a password → the student has **no workouts** until the personal cre
 - The password-reset e-mail depends on the `mail` extension being installed (see §8); students only — trainers (CREF) have no reset.
 - Photos are kept in the Firestore document (≤ ~300 KB each); no Cloud Storage yet.
 - The coached session's changes of exercise are session-only; the plan is edited from "Edit workouts".
-- Not done: in-app account deletion, a health-data consent screen, an accessibility audit of the new screens, the iPad run (by request).
+- Not done: deletion of trainer accounts, an accessibility audit of the new screens, the iPad run (by request).
 
 
 

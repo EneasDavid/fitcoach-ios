@@ -9,6 +9,7 @@ expect to adjust runner images or scanner flags (see *First run* below).
 | Job | What it runs | What it protects |
 |---|---|---|
 | `ci-scripts` | `python3 -m unittest` over `scripts/ci` | the security checkers themselves: each rule is shown to catch a planted violation |
+| `lgpd` | `scripts/ci/lgpd_check.py` | personal data: inventory, consent, erasure, declared hosts (see [`docs/lgpd`](lgpd/README.md)) |
 | `functions` | `npm test` (`node --test`) in `functions/` | registration, password reset, Strava, Places logic |
 | `rules` | Firestore emulator + `firebase/tests/rules.test.js` | **authorisation**: who can read/write what (BOLA/BFLA regressions) |
 | `packages` | `scripts/coverage.sh` (Domain, SyncKit, SecurityKit, DataKit, PresentationKit) | business rules, sync, encryption, presentation; **fails below 70 % coverage** |

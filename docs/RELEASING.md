@@ -9,7 +9,7 @@
   1. the whole CI is green on the release commit, **including the app + UI regression job**;
   2. the app has been exercised against a real Firebase project (rules deployed, functions deployed, a full first-access → workout → history flow);
   3. a build has been through TestFlight on a real device;
-  4. in-app account deletion and the health-data consent screen exist (App Store requirements for an app with accounts and health data);
+  4. the open items in `docs/lgpd/README.md` are closed (controller, privacy policy, deletion of trainer accounts);
   5. the open advisories in `docs/SECURITY_CI.md` are fixed or consciously accepted.
 
 ## Cutting a release
