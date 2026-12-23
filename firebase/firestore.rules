@@ -70,7 +70,7 @@ service cloud.firestore {
     function validPost(postId) {
       let d = request.resource.data;
       return d.id == postId
-        && d.kind in ['workout', 'personalRecord', 'playlistOfTheDay', 'externalActivity']
+        && d.kind in ['workout', 'personalRecord', 'playlistOfTheDay', 'externalActivity', 'song']
         && d.title is string && d.title.size() > 0 && d.title.size() <= 160
         && (!('subtitle' in d) || (d.subtitle is string && d.subtitle.size() <= 200))
         && (!('stats' in d) || (d.stats is list && d.stats.size() <= 12))

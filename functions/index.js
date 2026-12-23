@@ -17,9 +17,10 @@ const { defineSecret, defineString } = require('firebase-functions/params');
 const strava = require('./lib/strava');
 const places = require('./lib/places');
 const { consume } = require('./lib/ratelimit');
-const { authenticate } = require('./lib/http');
+const { authenticate, bearerToken } = require('./lib/http');
 const reg = require('./lib/registrations');
 const pr = require('./lib/passwordReset');
+const deletion = require('./lib/accountDeletion');
 
 initializeApp();
 const db = getFirestore();
@@ -396,6 +397,7 @@ exports.completeRegistration = onRequest({ secrets: [REGISTRATION_SECRET] }, asy
       tx.set(db.doc(`users/${user.uid}`), {
         id: user.uid, role: 'student', displayName: registration.get('fullName'), trainerID, createdAt: now,
         age: valid.profile.age, heightCm: valid.profile.heightCm, weightKg: valid.profile.weightKg,
+        healthConsent: { version: valid.consentVersion, acceptedAt: now },       // proof of what was accepted, and when
         meta: { version: 1, updatedAt: now, lastWriterDeviceID: 'cloud-function' }, _rev: 1, _updatedAt: FieldValue.serverTimestamp(),
       });
       tx.set(db.doc(`trainerLinks/${trainerID}_${user.uid}`), { trainerID, studentID: user.uid, status: 'active', createdAt: now });
@@ -474,3 +476,48 @@ exports.confirmPasswordReset = onRequest({ secrets: [REGISTRATION_SECRET] }, asy
   json(res, 200, { ok: true });
 });
 
+// ---------- Privacy: erase my account (LGPD art. 18, VI · App Store 5.1.1(v)) ----------
+
+/**
+ * Erases everything about the signed-in student, then the login. The login goes LAST: if anything before it fails the student can still
+ * sign in and ask again, and every step is safe to repeat. Needs a sign-in from the last few minutes, so a phone left unlocked isn't enough.
+ */
+exports.deleteAccount = onRequest({ secrets: [STRAVA_CLIENT_SECRET], timeoutSeconds: 300 }, async (req, res) => {
+  const uid = await requireUser(req, res);
+  if (!uid) return;
+  if (req.body?.confirm !== true) return json(res, 400, { error: 'confirm' });
+  const decoded = await getAuth().verifyIdToken(bearerToken(req.headers.authorization), true);      // also refuses a revoked session
+  if (!deletion.isRecentSignIn(decoded.auth_time, Date.now())) return json(res, 401, { error: 'recent-login' });
+  // Only trainers are refused (their students' plans hang from them). A missing account document is a deletion being retried: carry on.
+  if ((await db.doc(`users/${uid}`).get()).get('role') === 'trainer') return json(res, 403, { error: 'students-only' });
+
+  try {
+    await disconnect(uid, { revoke: true });                                 // the Strava token has to be used before it is deleted
+    for (const registration of (await db.collection('registrations').where('studentID', '==', uid).get()).docs) {
+      for (const { collection, field, op, value } of deletion.leftovers(registration.id, registration.data())) {
+        const page = await db.collection(collection).where(field, op, value).limit(400).get();
+        const batch = db.batch();
+        page.docs.forEach((doc) => batch.delete(doc.ref));
+        await batch.commit();
+      }
+    }
+    for (const { collection, field } of deletion.QUERIES) {
+      for (;;) {
+        const page = await db.collection(collection).where(field, '==', uid).limit(400).get();
+        if (page.empty) break;
+        const batch = db.batch();
+        for (const doc of page.docs) {
+          batch.delete(doc.ref);
+          for (const path of deletion.dependents(collection, doc.id, doc.data())) batch.delete(db.doc(path));
+        }
+        await batch.commit();
+      }
+    }
+    for (const path of deletion.documents(uid)) await db.recursiveDelete(db.doc(path));      // with every subcollection
+    await getAuth().deleteUser(uid);
+  } catch (error) {
+    console.error('account deletion failed', error.code || error.name);      // never the uid or a document
+    return json(res, 500, { error: 'incomplete' });
+  }
+  json(res, 200, { ok: true });
+});

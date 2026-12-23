@@ -169,6 +169,8 @@ public final class FirstAccessViewModel {
     public var confirmPassword = ""
 
     public private(set) var step: Step = .identify
+    /// The student's explicit "yes" to the health-data notice. Off until they switch it on; the account can't be created without it.
+    public var acceptsHealthData = false
     public private(set) var trainerName: String?
     public private(set) var isWorking = false
     public private(set) var errorMessage: String?
@@ -194,7 +196,7 @@ public final class FirstAccessViewModel {
     public var passwordsMatch: Bool { !password.isEmpty && password == confirmPassword }
     public var canSubmit: Bool {
         guard let age, let heightCm, let weightKg else { return false }
-        return !email.isEmpty && RegistrationRules.ageRange.contains(age)
+        return acceptsHealthData && !email.isEmpty && RegistrationRules.ageRange.contains(age)
             && RegistrationRules.heightRangeCm.contains(heightCm) && RegistrationRules.weightRangeKg.contains(weightKg) && password.count >= RegistrationRules.minimumPasswordLength && passwordsMatch && !isWorking
     }
 
@@ -225,7 +227,8 @@ public final class FirstAccessViewModel {
         errorMessage = nil
         defer { isWorking = false }
         do {
-            let user = try await service.complete(ticket, profile: NewStudentProfile(email: email, age: age, gender: gender, heightCm: heightCm, weightKg: weightKg),
+            let user = try await service.complete(ticket, profile: NewStudentProfile(email: email, age: age, gender: gender, heightCm: heightCm, weightKg: weightKg,
+                                                                                              consentVersion: HealthDataConsent.currentVersion),
                                                   password: password)
             password = ""
             confirmPassword = ""

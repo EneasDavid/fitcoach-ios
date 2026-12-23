@@ -44,6 +44,16 @@ jobs:
       - name: The checkers catch what they should (tests of the tests)
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py' -v
 
+  lgpd:
+    name: LGPD (inventory, consent, erasure, sharing)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: What the code does with personal data matches docs/lgpd/inventory.json
+        run: python3 scripts/ci/lgpd_check.py
+
   functions:
     name: Cloud Functions (node:test)
     runs-on: ubuntu-latest

@@ -76,6 +76,9 @@ const loginAlias = (secret, identifier) => `${hmac(secret, 'login', identifier).
 const round1 = (n) => Math.round(n * 10) / 10;
 
 /** Validates the profile the student sends in step 2. Returns { ok, profile } or { ok: false, reason }. */
+/** The current health-data notice (same number as `HealthDataConsent.currentVersion` in the app and docs/lgpd/inventory.json). */
+const HEALTH_CONSENT_VERSION = 1;
+
 function validateProfile(body) {
   if (!body || typeof body !== 'object') return { ok: false, reason: 'body' };
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
@@ -85,7 +88,9 @@ function validateProfile(body) {
   if (!Number.isFinite(body.heightCm) || body.heightCm < 100 || body.heightCm > 250) return { ok: false, reason: 'height' };
   if (!Number.isFinite(body.weightKg) || body.weightKg < 20 || body.weightKg > 400) return { ok: false, reason: 'weight' };
   if (typeof body.password !== 'string' || body.password.length < 8 || body.password.length > 128) return { ok: false, reason: 'password' };
-  return { ok: true, profile: { email, age: body.age, gender: body.gender, heightCm: round1(body.heightCm), weightKg: round1(body.weightKg) }, password: body.password };
+  // Health data needs the student's explicit consent (LGPD art. 11, I). No consent, no account.
+  if (!Number.isInteger(body.consentVersion) || body.consentVersion < 1 || body.consentVersion > HEALTH_CONSENT_VERSION) return { ok: false, reason: 'consent' };
+  return { ok: true, consentVersion: body.consentVersion, profile: { email, age: body.age, gender: body.gender, heightCm: round1(body.heightCm), weightKg: round1(body.weightKg) }, password: body.password };
 }
 
 /**
@@ -122,5 +127,5 @@ function consumeAttempt(counter, nowMs, { limit, windowMs }) {
 
 module.exports = {
   TOKEN_TTL_MS, normalizeCpf, normalizeCref, normalizeName, foldName, namesMatch, maskCpf, registrationKey, loginAlias,
-  validateProfile, decideClaim, newToken, tokenHash, validateToken, consumeAttempt,
+  HEALTH_CONSENT_VERSION, validateProfile, decideClaim, newToken, tokenHash, validateToken, consumeAttempt,
 };

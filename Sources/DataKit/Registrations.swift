@@ -139,6 +139,16 @@ public actor RegistrationDirectory: StudentRegistering, FirstAccessService, Pass
         resetCodes[registration.id] = nil                              // one use
     }
 
+    /// Erases a student's registration once their password is confirmed. Returns false when the password is wrong.
+    public func removeStudent(_ id: UserID, password: String) -> Bool {
+        guard let registration = items.values.first(where: { $0.studentID == id }),
+              PasswordHashing.verify(password, against: passwordHashes[registration.id]) else { return false }
+        items[registration.id] = nil
+        passwordHashes[registration.id] = nil
+        resetCodes[registration.id] = nil
+        return true
+    }
+
     /// The registration a student account belongs to (the student's own device uses it to show their height and weight).
     public func registration(forStudent id: UserID) -> StudentRegistration? { items.values.first { $0.studentID == id } }
 
@@ -223,8 +233,9 @@ public struct BackendRegistrationClient: StudentRegistering, FirstAccessService,
     /// Same as `complete`, also returning the one-time sign-in token the backend issued (the app trades it for a session).
     public func completeReturningToken(_ ticket: ClaimTicket, profile: NewStudentProfile, password: String) async throws -> (user: SignedInUser, customToken: String?) {
         let valid = try RegistrationRules.profile(profile, password: password)
-        let payload: [String: Any] = ["token": ticket.token, "email": valid.email, "age": valid.age, "gender": valid.gender.rawValue,
+        var payload: [String: Any] = ["token": ticket.token, "email": valid.email, "age": valid.age, "gender": valid.gender.rawValue,
                                       "heightCm": valid.heightCm, "weightKg": valid.weightKg, "password": password]
+        if let consent = valid.consentVersion { payload["consentVersion"] = consent }
         let data = try await post("completeRegistration", payload, credentials: anonymousCredentials)
         guard let body = try? JSONDecoder().decode(CompleteBody.self, from: data) else { throw IntegrationError.malformedResponse }
         return (SignedInUser(userID: UserID(body.userId), role: .student, displayName: body.displayName), body.customToken)

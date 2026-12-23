@@ -53,6 +53,7 @@ xcodebuild archive \
   -destination 'generic/platform=iOS' -archivePath "$OUT/FitCoach.xcarchive" \
   DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" CURRENT_PROJECT_VERSION="$BUILD" \
   SPOTIFY_CLIENT_ID="${SPOTIFY_CLIENT_ID:-}" BACKEND_BASE_URL="${BACKEND_BASE_URL:-}" FACEBOOK_APP_ID="${FACEBOOK_APP_ID:-}" \
+  LASTFM_API_KEY="${LASTFM_API_KEY:-}" \
   -allowProvisioningUpdates -quiet
 
 # Per-run export options: inject the team and the destination.

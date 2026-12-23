@@ -17,7 +17,9 @@ final class ConnectionsController: ConnectionsActions {
                                 gymName: gyms.last?.name,
                                 spotifyAvailable: container.spotifyTokens != nil,
                                 spotifyConnected: spotifyConnected,
-                                stravaAvailable: container.backend != nil)
+                                stravaAvailable: container.backend != nil,
+                                lastfmAvailable: container.lastfm != nil,
+                                lastfmUser: container.lastfm == nil ? nil : container.lastfmAccount.userName)
     }
 
     func setGymDetection(enabled: Bool) async throws {
@@ -41,10 +43,34 @@ final class ConnectionsController: ConnectionsActions {
         do {
             try await tokens.connect(code: code, redirectURI: AppConfig.spotifyRedirectURI, verifier: pkce.verifier)
         } catch { throw ConnectionFailure.signInFailed }
-        await container.syncListening()
     }
 
     func disconnectSpotify() async { await container.spotifyTokens?.disconnect() }
+
+    // MARK: Last.fm (a public profile name; nothing to sign in to)
+
+    func connectLastFM(user: String) async throws {
+        guard let lastfm = container.lastfm else { throw ConnectionFailure.notConfigured }
+        do { try await lastfm.connect(user: user) } catch IntegrationError.unauthorized { throw ConnectionFailure.profileNotReadable }
+    }
+
+    func disconnectLastFM() async { container.lastfmAccount.disconnect() }
+
+    /// A real request, now, to whichever service feeds the cards.
+    func checkMusic() async -> MusicCheck {
+        let source: (any MusicHistoryProviding)?
+        if let tokens = container.spotifyTokens, await tokens.isConnected { source = SpotifyHistoryClient(tokens: tokens) }
+        else if let lastfm = container.lastfm, await lastfm.isConnected { source = lastfm }
+        else { source = nil }
+        guard let source else { return .notConnected }
+        do {
+            let plays = try await source.recentlyPlayed(after: Date().addingTimeInterval(-86_400))
+            guard let last = plays.max(by: { $0.startedAt < $1.startedAt }) else { return .nothingRecent(source.provider) }
+            return .lastSong(source.provider, title: last.title, artist: last.artist, at: last.startedAt)
+        } catch IntegrationError.unauthorized {
+            return .needsReconnecting(source.provider)
+        } catch { return .unreachable(source.provider) }
+    }
 
     // MARK: Strava (OAuth happens on our backend; the app only opens the page it vouches for)
 

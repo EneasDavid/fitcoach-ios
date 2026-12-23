@@ -2,7 +2,7 @@ import Domain
 import PresentationKit
 import SwiftUI
 
-/// The student's shell: **Today** (start training) and **Feed** (cards you can share). The student's photo sits at the top-left of
+/// The student's shell: **Today** (start training), **History** and **Feed** (cards you can share). The student's photo sits at the top-left of
 /// both tabs, always; tapping it opens settings (profile, reduce motion & data, connections, log out).
 struct StudentRootView: View {
     private enum Tab: Hashable { case today, history, feed }
@@ -17,6 +17,7 @@ struct StudentRootView: View {
     @State private var profile: ProfileViewModel?
     @State private var bodyModel: StudentBodyViewModel?
     @State private var trainerModel: StudentTrainerViewModel?
+    @State private var privacy: PrivacyViewModel?
 
     init(container: AppContainer) {
         self.container = container
@@ -25,6 +26,7 @@ struct StudentRootView: View {
         _history = State(initialValue: HistoryViewModel(studentID: student, logs: container.logs,
                                                         plan: { [plans = container.plans] in try? await plans.activePlan(studentID: student) }))
         _feed = State(initialValue: FeedViewModel(studentID: student, posts: container.posts, photos: container.sharedPhotos,
+                                                  songs: container.songs, deviceID: container.deviceID,
                                                   processPhoto: { ProfilePhoto.process($0, maxSide: 1080, quality: 0.7) }))
     }
 
@@ -34,14 +36,14 @@ struct StudentRootView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            StudentHomeView(model: home, profileButton: profileButton)
+            StudentHomeView(model: home, profileButton: profileButton, onOpenFeed: { tab = .feed })
                 .tabItem { Label(String(localized: "Today"), systemImage: "figure.strengthtraining.traditional") }
                 .tag(Tab.today)
             HistoryView(model: history, profileButton: profileButton)
                 .tabItem { Label(String(localized: "History"), systemImage: "calendar") }
                 .tag(Tab.history)
             FeedView(model: feed, profileButton: profileButton, onShare: { shareTarget = $0 })
-                .tabItem { Label(String(localized: "Feed"), systemImage: "sparkles") }
+                .tabItem { Label(String(localized: "Feed"), systemImage: "rectangle.stack") }
                 .tag(Tab.feed)
         }
         .tint(Theme.accent)
@@ -49,10 +51,14 @@ struct StudentRootView: View {
         .task(id: tab) { if tab == .feed { await container.syncListening() } }
         .sheet(item: $shareTarget) { post in
             let actions = ShareActions(config: container.config)
-            ShareDestinationSheet(post: post, isAvailable: { actions.isAvailable($0) }, onSelect: { actions.share(post, to: $0) })
+            ShareComposerView(post: post, design: container.cardDesign, isAvailable: { actions.isAvailable($0) }) { destination, design in
+                container.cardDesign = design
+                actions.share(post, design: design, to: destination, onShared: { container.markCardShared() })
+            }
+            .environment(container.mediaPolicy)
         }
         .sheet(isPresented: Binding(get: { profile != nil }, set: { if !$0 { profile = nil } })) {
-            if let model = profile { ProfileView(model: model, bodyModel: bodyModel, trainerModel: trainerModel, onOpenConnections: openConnections).environment(container.mediaPolicy) }
+            if let model = profile { ProfileView(model: model, bodyModel: bodyModel, trainerModel: trainerModel, privacyModel: privacy, onOpenConnections: openConnections).environment(container.mediaPolicy) }
         }
         .sheet(isPresented: Binding(get: { connections != nil }, set: { if !$0 { connections = nil } })) {
             if let model = connections {
@@ -62,6 +68,7 @@ struct StudentRootView: View {
     }
 
     private func openProfile() {
+        privacy = container.makePrivacyModel()
         profile = container.makeProfileModel()
         Task {                                                          // these fill a moment later
             bodyModel = await container.makeStudentBodyModel()

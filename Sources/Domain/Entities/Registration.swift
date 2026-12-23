@@ -57,7 +57,11 @@ public struct NewStudentProfile: Equatable, Sendable {
     public var heightCm: Double
     public var weightKg: Double
 
-    public init(email: String, age: Int, gender: Gender, heightCm: Double, weightKg: Double) {
+    /// The version of the health-data notice the student accepted (`HealthDataConsent.currentVersion`); `nil` = not accepted.
+    public var consentVersion: Int?
+
+    public init(email: String, age: Int, gender: Gender, heightCm: Double, weightKg: Double, consentVersion: Int? = nil) {
+        self.consentVersion = consentVersion
         self.email = email
         self.age = age
         self.gender = gender
@@ -179,7 +183,7 @@ public enum RegistrationRules {
         guard weightRangeKg.contains(profile.weightKg) else { throw RegistrationError.invalidWeight }
         guard password.count >= minimumPasswordLength else { throw RegistrationError.weakPassword }
         return NewStudentProfile(email: email, age: profile.age, gender: profile.gender,
-                                 heightCm: (profile.heightCm * 10).rounded() / 10, weightKg: (profile.weightKg * 10).rounded() / 10)
+                                 heightCm: (profile.heightCm * 10).rounded() / 10, weightKg: (profile.weightKg * 10).rounded() / 10, consentVersion: profile.consentVersion)
     }
 
     /// "***.982.247-**": enough for the trainer to recognise the student, not enough to use the CPF.

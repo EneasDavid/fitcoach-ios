@@ -28,6 +28,14 @@ class FitCoachUITestCase: XCTestCase {
         app.launch()
     }
 
+    /// Keeps a picture of the screen in the result bundle, so a change can be looked at and not only asserted.
+    func attach(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     /// After a login or an account creation iOS offers to save the password ("Save Password?" / "Salvar Senha?"). It is the right behaviour
     /// for real users, but the sheet covers the whole app and swallows every tap — so tests answer it the way a person would: "Not Now".
     func dismissSavePasswordPrompt() {

@@ -18,6 +18,7 @@ def load(name):
 
 workflows = load("check_workflows")
 masvs = load("masvs_static_checks")
+lgpd = load("lgpd_check")
 
 
 def parse(text):
@@ -182,6 +183,54 @@ CHANGELOG = """# Changelog
 [Unreleased]: https://example.com/compare
 [1.2.0]: https://example.com/1.2.0
 """
+
+
+class LgpdChecks(unittest.TestCase):
+    """Each rule is broken on a copy of the real files, so the gate is tested against what it guards."""
+    ROOT = HERE.parents[1]
+
+    def problems(self, edits=(), release=False):
+        import shutil
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            for name in ("App", "Sources", "docs/lgpd", "firebase/firestore.rules", "functions/index.js", "functions/lib", "project.yml"):
+                source, target = self.ROOT / name, root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(source, target) if source.is_dir() else shutil.copy(source, target)
+            for name, old, new in edits:
+                text = (root / name).read_text(encoding="utf-8")
+                self.assertIn(old, text)
+                (root / name).write_text(text.replace(old, new), encoding="utf-8")
+            return lgpd.check(root, release)
+
+    def assertCaught(self, prefix, *edit):
+        found = self.problems([edit])
+        self.assertTrue(any(p.startswith(prefix) for p in found), found)
+
+    def test_the_repository_is_clean(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_a_new_collection_must_be_described(self):
+        self.assertCaught("inventory", "functions/index.js", "`stravaTokens/${uid}`", "`newSecretTable/${uid}`")
+
+    def test_health_data_needs_specific_consent(self):
+        self.assertCaught("sensitive", "docs/lgpd/inventory.json", "consentimento específico (art. 11, I)", "legítimo interesse")
+
+    def test_a_collection_left_out_of_the_erasure_is_caught(self):
+        self.assertCaught("erasure", "functions/lib/accountDeletion.js", "{ collection: 'plans', field: 'studentID' },", "")
+
+    def test_the_consent_version_must_agree_everywhere_and_be_required(self):
+        self.assertCaught("consent", "functions/lib/registrations.js", "HEALTH_CONSENT_VERSION = 1", "HEALTH_CONSENT_VERSION = 2")
+        self.assertCaught("consent", "Sources/PresentationKit/Account/AccountViewModels.swift", "acceptsHealthData &&", "")
+
+    def test_undeclared_hosts_trackers_and_personal_logs_are_caught(self):
+        app = "App/FitCoachApp.swift"
+        self.assertCaught("sharing", app, "import SwiftUI", 'import SwiftUI\nlet extra = "https://collector.example.com/v1"')
+        self.assertCaught("minimising", app, "import SwiftUI", "import SwiftUI\nimport FirebaseAnalytics")
+        self.assertCaught("minimising", app, "import SwiftUI", "import SwiftUI\nfunc leak(cpf: String) { print(cpf) }")
+
+    def test_a_release_needs_a_controller_and_a_contact(self):
+        self.assertEqual(len([p for p in self.problems(release=True) if p.startswith("release")]), 2)
 
 
 class ReleaseNotes(unittest.TestCase):

@@ -75,30 +75,33 @@ public struct PostComposer: Sendable {
                             sourceActivityID: activity.id, meta: meta(deviceID, now))
     }
 
+    /// A card made from one song the student chose (a link from Spotify, Deezer or YouTube Music). One per song and day.
+    public func songPost(_ track: PostTrack, studentID: UserID, deviceID: String, now: Date) -> ActivityPost {
+        let parts = analytics.calendar.dateComponents([.year, .month, .day], from: now)
+        let day = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        let key = (track.link ?? track.title).unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) && $0.isASCII }.suffix(40)
+        return ActivityPost(id: PostID("song-\(day)-\(String(String.UnicodeScalarView(key)))"), studentID: studentID, kind: .song, createdAt: now,
+                            title: String(localized: "Workout song"), tracks: [track], meta: meta(deviceID, now))
+    }
+
     static func number(_ value: Double, fraction: Int = 1) -> String {
         value.formatted(.number.precision(.fractionLength(0...fraction)))
     }
 }
 
-/// The plain-text version of a card — what WhatsApp (and any text field) receives.
+/// The plain-text version of a card: the caption that goes with the picture (and what a text-only app receives). No emoji: the card
+/// carries the icons, the caption carries the facts.
 public enum ShareTextComposer {
     public static func text(for post: ActivityPost, hashtag: String = "#FitCoach") -> String {
-        var lines: [String] = []
-        let icon: String
-        switch post.kind {
-        case .personalRecord: icon = "🏆"
-        case .workout: icon = "💪"
-        case .playlistOfTheDay: icon = "🎧"
-        case .externalActivity: icon = "🏃"
-        }
-        lines.append("\(icon) \(post.title)")
+        var lines = [post.title]
         if let subtitle = post.subtitle { lines.append(subtitle) }
         if !post.stats.isEmpty { lines.append(post.stats.map { "\($0.label) \($0.value)" }.joined(separator: " · ")) }
         for track in post.tracks {
-            var line = "🎵 \(track.title) — \(track.artist)"
+            var line = track.artist.isEmpty ? track.title : "\(track.title) — \(track.artist)"
             if track.plays > 1 { line += " ×\(track.plays)" }
             if let note = track.note { line += " (\(note))" }
             lines.append(line)
+            if let link = track.link { lines.append(link) }
         }
         lines.append(hashtag)
         return lines.joined(separator: "\n")

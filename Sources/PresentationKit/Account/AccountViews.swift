@@ -108,16 +108,18 @@ public struct ProfileView: View {
     private let onOpenConnections: (() -> Void)?
     private let bodyModel: StudentBodyViewModel?
     private let trainerModel: StudentTrainerViewModel?
+    private let privacyModel: PrivacyViewModel?
     @Environment(\.dismiss) private var dismiss
     @State private var pickerItem: PhotosPickerItem?
     @State private var crefText = ""
     @State private var loadedCREF = false
 
     public init(model: ProfileViewModel, bodyModel: StudentBodyViewModel? = nil, trainerModel: StudentTrainerViewModel? = nil,
-                onOpenConnections: (() -> Void)? = nil) {
+                privacyModel: PrivacyViewModel? = nil, onOpenConnections: (() -> Void)? = nil) {
         self.model = model
         self.bodyModel = bodyModel
         self.trainerModel = trainerModel
+        self.privacyModel = privacyModel
         self.onOpenConnections = onOpenConnections
     }
 
@@ -214,6 +216,12 @@ public struct ProfileView: View {
                         .accessibilityIdentifier("open-connections")
                     }
                 }
+                if let privacyModel {
+                    Section {
+                        NavigationLink { PrivacyView(model: privacyModel) } label: { Text(String(localized: "Privacy and my data")) }
+                            .accessibilityIdentifier("open-privacy")
+                    }
+                }
                 Section {
                     Button(String(localized: "Log out"), role: .destructive) { Task { await model.requestLogout() } }
                         .accessibilityIdentifier("log-out")
@@ -272,9 +280,9 @@ public struct Avatar: View {
 
     static func image(from data: Data) -> Image? {
         #if canImport(UIKit)
-        UIImage(data: data).map(Image.init(uiImage:))
+        DecodedImages.shared.image(for: data).map(Image.init(uiImage:))
         #elseif canImport(AppKit)
-        NSImage(data: data).map(Image.init(nsImage:))
+        DecodedImages.shared.image(for: data).map(Image.init(nsImage:))
         #else
         nil
         #endif
@@ -386,6 +394,7 @@ public struct FirstAccessView: View {
                     }
                     AuthSecureField(String(localized: "Password"), prompt: String(localized: "At least 8 characters"), text: $model.password, id: "first-access-password")
                     AuthSecureField(String(localized: "Repeat password"), prompt: nil, text: $model.confirmPassword, id: "first-access-password-2")
+                    HealthDataNotice(accepted: $model.acceptsHealthData)
                     AuthPrimaryButton(String(localized: "Create my account"), enabled: model.canSubmit, id: "first-access-submit") { await model.submit() }
                 }
 

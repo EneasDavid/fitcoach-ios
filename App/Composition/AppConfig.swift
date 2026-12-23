@@ -8,6 +8,8 @@ struct AppConfig: Equatable {
     var backendBaseURL: URL?
     /// Instagram Stories sharing needs the app's Facebook (Meta) App ID.
     var facebookAppID: String?
+    /// Identifies the app to Last.fm's read-only, login-free methods. The *shared secret* that goes with it is not needed and must never be here.
+    var lastfmAPIKey: String?
 
     static let spotifyRedirectURI = "fitcoach://spotify"
 
@@ -18,6 +20,7 @@ struct AppConfig: Equatable {
             return raw
         }
         let backend = value("BackendBaseURL").flatMap(URL.init(string:)).flatMap { $0.scheme == "https" ? $0 : nil }
-        return AppConfig(spotifyClientID: value("SpotifyClientID"), backendBaseURL: backend, facebookAppID: value("FacebookAppID"))
+        return AppConfig(spotifyClientID: value("SpotifyClientID"), backendBaseURL: backend, facebookAppID: value("FacebookAppID"),
+                         lastfmAPIKey: value("LastFMAPIKey"))
     }
 }

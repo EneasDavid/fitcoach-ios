@@ -169,13 +169,65 @@ final class StudentWorkoutFlowUITests: FitCoachUITestCase {
 
         XCTAssertTrue(app.otherElements["post-card-seed-pr"].waitForExistence(timeout: 10)
                       || app.staticTexts["New PR · Supino reto"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Eye of the Tiger  ×3"].exists || app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Eye of the Tiger'")).firstMatch.exists)
+        XCTAssertTrue(item(containing: "Eye of the Tiger").exists)
 
         app.buttons["share-post-seed-pr"].tap()
         for destination in ["whatsapp", "instagramStories", "gymrats", "more"] {
             XCTAssertTrue(app.buttons["share-\(destination)"].waitForExistence(timeout: 5), "missing share option \(destination)")
         }
         XCTAssertTrue(app.buttons["share-gymrats"].isEnabled && app.buttons["share-more"].isEnabled)
+
+        // The card can be restyled before it is sent.
+        app.buttons["card-layout-ticket"].tap()
+        XCTAssertTrue(app.buttons["card-layout-ticket"].isSelected)
+        app.buttons["card-layout-plate"].tap()
+        app.buttons["card-tint-ember"].tap()
+        XCTAssertTrue(app.buttons["card-tint-ember"].isSelected)
+        attach("share-composer")
+        app.buttons["share-close"].tap()
+        XCTAssertTrue(app.buttons["share-post-seed-pr"].waitForExistence(timeout: 5))
+        attach("feed")
+    }
+
+    func testASongLinkBecomesACard() throws {
+        launch()
+        XCTAssertTrue(app.buttons["start-workout"].waitForExistence(timeout: 15))
+        app.tabBars.buttons["Feed"].tap()
+        tap(app.buttons["new-song-card"], expecting: app.textFields["song-link"])
+
+        type("https://www.deezer.com/br/album/302127", into: app.textFields["song-link"])        // an album: explained, not added
+        XCTAssertTrue(item(containing: "isn't for a single song").waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["song-add"].exists)
+
+        let field = app.textFields["song-link"]
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 60))
+        field.typeText("https://www.deezer.com/br/track/3135556")
+        XCTAssertTrue(app.buttons["song-add"].waitForExistence(timeout: 5))
+        attach("song-link")
+        app.buttons["song-add"].tap()
+        XCTAssertTrue(item(containing: "Harder, Better").waitForExistence(timeout: 10), "the song should be on a new card")
+    }
+
+    func testStudentSeesWhoHasTheirDataAndCanDeleteTheAccount() throws {
+        launch()
+        XCTAssertTrue(app.buttons["start-workout"].waitForExistence(timeout: 15))
+        app.buttons["open-profile"].tap()
+        tap(link("open-privacy"), expecting: app.buttons["make-export"])
+        app.buttons["make-export"].tap()
+        XCTAssertTrue(link("share-export").waitForExistence(timeout: 10), "the copy of the data should be ready to save")
+        attach("privacy")
+
+        let password = app.secureTextFields["delete-password"]
+        password.tap(); password.typeText("wrong-one\n")
+        app.buttons["delete-account"].tap()
+        app.buttons["Delete everything"].tap()
+        XCTAssertTrue(item(containing: "password isn't right").waitForExistence(timeout: 10))
+
+        password.tap(); password.typeText("demo123\n")
+        app.buttons["delete-account"].tap()
+        app.buttons["Delete everything"].tap()
+        XCTAssertTrue(app.textFields["sign-in-identifier"].waitForExistence(timeout: 10), "a deleted account is signed out")
     }
 
     func testFinishingAWorkoutAddsItsCardToTheFeed() throws {
@@ -213,6 +265,9 @@ final class StudentWorkoutFlowUITests: FitCoachUITestCase {
         XCTAssertFalse(app.buttons["connect-spotify"].exists)
         XCTAssertFalse(app.buttons["connect-strava"].exists)
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Not set up'")).count >= 2)
+        // Songs by link need no setup at all, and the screen says where to add them.
+        XCTAssertTrue(link("songs-by-link").exists)
+        attach("connections")
     }
 
     func testProfileInTheFeedLogsOutAndCPFSignsBackInAsStudent() throws {
@@ -376,6 +431,9 @@ final class StudentWorkoutFlowUITests: FitCoachUITestCase {
         type("65.5", into: app.textFields["first-access-weight"])           // the decimal pad of an en_US phone has a dot, not a comma
         type("longenough", into: app.secureTextFields["first-access-password"])
         type("longenough", into: app.secureTextFields["first-access-password-2"])
+        app.swipeUp()
+        XCTAssertFalse(app.buttons["first-access-submit"].isEnabled, "no account without consent to use health data")
+        flip(app.switches["first-access-consent"])
         app.buttons["first-access-submit"].tap()
         dismissSavePasswordPrompt()
 

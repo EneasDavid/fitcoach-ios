@@ -100,7 +100,7 @@ public protocol TrackPlayRepository: Sendable {
     func plays(studentID: UserID, from: Date, to: Date) async throws -> [TrackPlay]
 }
 
-/// A listening-history source (Spotify today). Tokens and OAuth live in the app target.
+/// A listening-history source (Spotify or Last.fm). Tokens and OAuth live in the app target.
 public protocol MusicHistoryProviding: Sendable {
     var provider: MusicProvider { get }
     var isConnected: Bool { get async }

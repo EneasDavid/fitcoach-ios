@@ -1,6 +1,28 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ didn't answer. Try again in a moment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não respondeu. Tente de novo em instantes."
+          }
+        }
+      }
+    },
+    "%@ didn't find that song. It may be private or removed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não encontrou essa música. Ela pode ser privada ou ter sido removida."
+          }
+        }
+      }
+    },
     "%@ is ready. Tap to open.": {
       "extractionState": "manual",
       "localizations": {
@@ -12,6 +34,28 @@
         }
       }
     },
+    "%@ is working, with no songs in the last 24 hours.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está funcionando, sem músicas nas últimas 24 horas."
+          }
+        }
+      }
+    },
+    "%@ is working. Last song: %@, %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está funcionando. Última música: %@, %@."
+          }
+        }
+      }
+    },
     "%@ kg": {
       "extractionState": "manual",
       "localizations": {
@@ -19,6 +63,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ kg"
+          }
+        }
+      }
+    },
+    "%@ refused the connection. Disconnect and connect again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ recusou a conexão. Desconecte e conecte de novo."
           }
         }
       }
@@ -173,6 +228,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld de %lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld done": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld de %lld concluídos"
           }
         }
       }
@@ -430,6 +496,17 @@
         }
       }
     },
+    "A JSON file with your workouts, plans, measurements, check-ins, cards and songs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um arquivo JSON com seus treinos, planos, medidas, chegadas à academia, cards e músicas."
+          }
+        }
+      }
+    },
     "A common reference for muscle growth is 10–20 hard sets per muscle a week.": {
       "extractionState": "manual",
       "localizations": {
@@ -507,6 +584,17 @@
         }
       }
     },
+    "Add song": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar música"
+          }
+        }
+      }
+    },
     "Add student": {
       "extractionState": "manual",
       "localizations": {
@@ -514,6 +602,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adicionar aluno"
+          }
+        }
+      }
+    },
+    "Add to card": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar ao card"
           }
         }
       }
@@ -606,6 +705,17 @@
         }
       }
     },
+    "Artist": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artista"
+          }
+        }
+      }
+    },
     "As on their ID": {
       "extractionState": "manual",
       "localizations": {
@@ -646,6 +756,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Frequência"
+          }
+        }
+      }
+    },
+    "Automatic songs": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Músicas automáticas"
           }
         }
       }
@@ -859,6 +980,17 @@
         }
       }
     },
+    "Blue": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azul"
+          }
+        }
+      }
+    },
     "Body": {
       "extractionState": "manual",
       "localizations": {
@@ -1035,6 +1167,17 @@
         }
       }
     },
+    "Card preview": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévia do card"
+          }
+        }
+      }
+    },
     "Cardio complete": {
       "extractionState": "manual",
       "localizations": {
@@ -1053,6 +1196,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aparelho de cardio"
+          }
+        }
+      }
+    },
+    "Cards and songs": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cards e músicas"
           }
         }
       }
@@ -1178,6 +1332,28 @@
         }
       }
     },
+    "Connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar"
+          }
+        }
+      }
+    },
+    "Connect Last.fm": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectar Last.fm"
+          }
+        }
+      }
+    },
     "Connect Spotify": {
       "extractionState": "manual",
       "localizations": {
@@ -1200,6 +1376,17 @@
         }
       }
     },
+    "Connect a music service first.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecte um serviço de música primeiro."
+          }
+        }
+      }
+    },
     "Connect to the internet to search exercises.": {
       "extractionState": "manual",
       "localizations": {
@@ -1218,6 +1405,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conecte-se à internet para ver alternativas."
+          }
+        }
+      }
+    },
+    "Connected": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectado"
+          }
+        }
+      }
+    },
+    "Connecting puts the songs you trained to on your cards. We only read song names, artists and when they played.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ao conectar, as músicas do seu treino aparecem nos seus cards. Lemos só o nome da música, o artista e quando tocou."
           }
         }
       }
@@ -1277,6 +1486,17 @@
         }
       }
     },
+    "Couldn't delete everything. Please try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível apagar tudo. Tente de novo."
+          }
+        }
+      }
+    },
     "Couldn't finish the workout.": {
       "extractionState": "manual",
       "localizations": {
@@ -1306,6 +1526,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não foi possível carregar o histórico deste aluno."
+          }
+        }
+      }
+    },
+    "Couldn't prepare your data. Please try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível preparar seus dados. Tente de novo."
+          }
+        }
+      }
+    },
+    "Couldn't reach %@. Check your internet and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível falar com %@. Verifique sua internet e tente de novo."
+          }
+        }
+      }
+    },
+    "Couldn't remove the song.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível remover a música."
           }
         }
       }
@@ -1486,6 +1739,72 @@
         }
       }
     },
+    "Deezer and YouTube Music don't offer apps your listening history. If your player reports to Last.fm, connect it above and those songs come in on their own.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deezer e YouTube Music não liberam seu histórico para outros apps. Se o seu player envia para o Last.fm, conecte-o acima e essas músicas entram sozinhas."
+          }
+        }
+      }
+    },
+    "Delete account": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir conta"
+          }
+        }
+      }
+    },
+    "Delete everything": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apagar tudo"
+          }
+        }
+      }
+    },
+    "Delete my account": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir minha conta"
+          }
+        }
+      }
+    },
+    "Delete your account and all your data?": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir sua conta e todos os seus dados?"
+          }
+        }
+      }
+    },
+    "Deleting accounts isn't set up in this build.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A exclusão de conta não está configurada nesta versão."
+          }
+        }
+      }
+    },
     "Demo mode: the code is %@": {
       "extractionState": "manual",
       "localizations": {
@@ -1504,6 +1823,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vídeo de demonstração, sem som"
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar"
+          }
+        }
+      }
+    },
+    "Disconnect Last.fm": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desconectar Last.fm"
           }
         }
       }
@@ -1750,6 +2091,17 @@
         }
       }
     },
+    "Erases your workouts, measurements, photos, cards and login for good. Your trainer loses access to them too. This can't be undone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apaga de vez seus treinos, medidas, fotos, cards e login. Seu personal também perde o acesso. Não dá para desfazer."
+          }
+        }
+      }
+    },
     "Est. 1RM": {
       "extractionState": "manual",
       "localizations": {
@@ -1904,6 +2256,17 @@
         }
       }
     },
+    "Finish your first workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conclua seu primeiro treino"
+          }
+        }
+      }
+    },
     "First access": {
       "extractionState": "manual",
       "localizations": {
@@ -1933,6 +2296,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Primeiro acesso? Cadastre-se aqui"
+          }
+        }
+      }
+    },
+    "First steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeiros passos"
+          }
+        }
+      }
+    },
+    "FitCoach build %lld is ready. Tap to reinstall it with your Apple ID.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A build %lld do FitCoach já está pronta. Toque para reinstalar com o seu Apple ID."
           }
         }
       }
@@ -1977,6 +2362,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esqueceu a senha?"
+          }
+        }
+      }
+    },
+    "Format": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formato"
           }
         }
       }
@@ -2047,6 +2443,28 @@
         }
       }
     },
+    "Graphite": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grafite"
+          }
+        }
+      }
+    },
+    "Green": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verde"
+          }
+        }
+      }
+    },
     "Group": {
       "extractionState": "manual",
       "localizations": {
@@ -2065,17 +2483,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Academia"
-          }
-        }
-      }
-    },
-    "Gymrats has no public sharing API: it receives the card through the system share sheet.": {
-      "extractionState": "manual",
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Gymrats não tem API pública de compartilhamento: ele recebe o cartão pela folha de compartilhamento do sistema."
           }
         }
       }
@@ -2168,6 +2575,17 @@
         }
       }
     },
+    "Hide first steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar primeiros passos"
+          }
+        }
+      }
+    },
     "Hip": {
       "extractionState": "manual",
       "localizations": {
@@ -2234,6 +2652,17 @@
         }
       }
     },
+    "I agree to the use of my health data for my training": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concordo com o uso dos meus dados de saúde no meu treino"
+          }
+        }
+      }
+    },
     "If that CPF and e-mail match a registration, we sent a 6-digit code to the registered e-mail. It works for 15 minutes.": {
       "extractionState": "manual",
       "localizations": {
@@ -2241,6 +2670,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se esse CPF e e-mail correspondem a um cadastro, enviamos um código de 6 dígitos para o e-mail cadastrado. Ele vale por 15 minutos."
+          }
+        }
+      }
+    },
+    "In Spotify, Deezer or YouTube Music, open the song, tap Share and copy the link.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Spotify, Deezer ou YouTube Music, abra a música, toque em Compartilhar e copie o link."
           }
         }
       }
@@ -2256,6 +2696,17 @@
         }
       }
     },
+    "In the feed, tap the note on a card and paste the song's link. No account needed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No feed, toque na nota de um card e cole o link da música. Não precisa de conta."
+          }
+        }
+      }
+    },
     "Increase %@": {
       "extractionState": "manual",
       "localizations": {
@@ -2263,6 +2714,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aumentar %@"
+          }
+        }
+      }
+    },
+    "Install with AltStore": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar pelo AltStore"
+          }
+        }
+      }
+    },
+    "Install with SideStore": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instalar pelo SideStore"
           }
         }
       }
@@ -2285,6 +2758,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Intervalos concluídos"
+          }
+        }
+      }
+    },
+    "Keep my account": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manter minha conta"
           }
         }
       }
@@ -2329,6 +2813,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Último treino"
+          }
+        }
+      }
+    },
+    "Last.fm didn't show that profile. Check the user name and that your recent listening isn't hidden.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Last.fm não mostrou esse perfil. Confira o nome de usuário e se suas músicas recentes não estão ocultas."
+          }
+        }
+      }
+    },
+    "Last.fm user name": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuário do Last.fm"
+          }
+        }
+      }
+    },
+    "Later": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois"
           }
         }
       }
@@ -2454,6 +2971,17 @@
         }
       }
     },
+    "Looking for the song": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procurando a música"
+          }
+        }
+      }
+    },
     "Low Power Mode · tap to play": {
       "extractionState": "manual",
       "localizations": {
@@ -2483,6 +3011,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Músculo principal"
+          }
+        }
+      }
+    },
+    "Make a card from a song": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fazer um card com uma música"
           }
         }
       }
@@ -2608,17 +3147,6 @@
         }
       }
     },
-    "Music": {
-      "extractionState": "manual",
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Música"
-          }
-        }
-      }
-    },
     "My gym": {
       "extractionState": "manual",
       "localizations": {
@@ -2692,6 +3220,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Novo aluno"
+          }
+        }
+      }
+    },
+    "New version available": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nova versão disponível"
           }
         }
       }
@@ -2916,17 +3455,6 @@
         }
       }
     },
-    "Not available": {
-      "extractionState": "manual",
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Indisponível"
-          }
-        }
-      }
-    },
     "Not enough data": {
       "extractionState": "manual",
       "localizations": {
@@ -2934,6 +3462,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dados insuficientes"
+          }
+        }
+      }
+    },
+    "Not installed": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não instalado"
           }
         }
       }
@@ -2989,6 +3528,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nada por aqui ainda"
+          }
+        }
+      }
+    },
+    "Numbers": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Números"
           }
         }
       }
@@ -3059,17 +3609,6 @@
         }
       }
     },
-    "Only song names, artists and how many times you played them. Nothing else from your account.": {
-      "extractionState": "manual",
-      "localizations": {
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Somente nomes de músicas, artistas e quantas vezes você tocou. Nada mais da sua conta."
-          }
-        }
-      }
-    },
     "Only you see this. Your student never does.": {
       "extractionState": "manual",
       "localizations": {
@@ -3077,6 +3616,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Só você vê isto. Seu aluno nunca vê."
+          }
+        }
+      }
+    },
+    "Only you, until you share them": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Só você, até compartilhar"
+          }
+        }
+      }
+    },
+    "Open in %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir no %@"
+          }
+        }
+      }
+    },
+    "Opens the song in a music app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre a música em um app de música."
+          }
+        }
+      }
+    },
+    "Orange": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laranja"
           }
         }
       }
@@ -3176,6 +3759,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "A redefinição de senha não está configurada nesta versão."
+          }
+        }
+      }
+    },
+    "Paste a link from Spotify, Deezer or YouTube Music.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cole um link do Spotify, Deezer ou YouTube Music."
           }
         }
       }
@@ -3301,6 +3895,17 @@
         }
       }
     },
+    "Photos on cards": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos nos cards"
+          }
+        }
+      }
+    },
     "Pick a day with a mark to see what was done.": {
       "extractionState": "manual",
       "localizations": {
@@ -3378,6 +3983,17 @@
         }
       }
     },
+    "Plate": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anilha"
+          }
+        }
+      }
+    },
     "Plateau": {
       "extractionState": "manual",
       "localizations": {
@@ -3422,6 +4038,17 @@
         }
       }
     },
+    "Post": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Post"
+          }
+        }
+      }
+    },
     "Prefer not to say": {
       "extractionState": "manual",
       "localizations": {
@@ -3433,6 +4060,17 @@
         }
       }
     },
+    "Prepare a copy of my data": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparar uma cópia dos meus dados"
+          }
+        }
+      }
+    },
     "Previous month": {
       "extractionState": "manual",
       "localizations": {
@@ -3440,6 +4078,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mês anterior"
+          }
+        }
+      }
+    },
+    "Privacy and my data": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidade e meus dados"
           }
         }
       }
@@ -3484,6 +4133,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Evoluindo"
+          }
+        }
+      }
+    },
+    "Purple": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roxo"
+          }
+        }
+      }
+    },
+    "Put a song on a card": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coloque uma música em um card"
           }
         }
       }
@@ -3605,6 +4276,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Remover foto"
+          }
+        }
+      }
+    },
+    "Remove song": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover música"
           }
         }
       }
@@ -3895,6 +4577,17 @@
         }
       }
     },
+    "Save or send my data": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvar ou enviar meus dados"
+          }
+        }
+      }
+    },
     "Save workout": {
       "extractionState": "manual",
       "localizations": {
@@ -3917,6 +4610,17 @@
         }
       }
     },
+    "Search in %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Procurar no %@"
+          }
+        }
+      }
+    },
     "Search students": {
       "extractionState": "manual",
       "localizations": {
@@ -3924,6 +4628,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buscar alunos"
+          }
+        }
+      }
+    },
+    "See how to install": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver como instalar"
           }
         }
       }
@@ -4045,6 +4760,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compartilhar"
+          }
+        }
+      }
+    },
+    "Share a card": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhe um card"
           }
         }
       }
@@ -4181,6 +4907,72 @@
         }
       }
     },
+    "Song": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Música"
+          }
+        }
+      }
+    },
+    "Song card": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card de música"
+          }
+        }
+      }
+    },
+    "Song link": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link da música"
+          }
+        }
+      }
+    },
+    "Song title": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nome da música"
+          }
+        }
+      }
+    },
+    "Songs": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Músicas"
+          }
+        }
+      }
+    },
+    "Songs by link": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Músicas por link"
+          }
+        }
+      }
+    },
     "Stairs": {
       "extractionState": "manual",
       "localizations": {
@@ -4269,6 +5061,17 @@
         }
       }
     },
+    "Stays on this phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fica neste aparelho"
+          }
+        }
+      }
+    },
     "Still at %@?": {
       "extractionState": "manual",
       "localizations": {
@@ -4276,6 +5079,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ainda em %@?"
+          }
+        }
+      }
+    },
+    "Story": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Story"
           }
         }
       }
@@ -4456,6 +5270,17 @@
         }
       }
     },
+    "Test the connection": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testar a conexão"
+          }
+        }
+      }
+    },
     "That CPF isn't valid.": {
       "extractionState": "manual",
       "localizations": {
@@ -4496,6 +5321,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esse e-mail não parece correto."
+          }
+        }
+      }
+    },
+    "That link isn't for a single song. Open the song and copy its link.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esse link não é de uma música só. Abra a música e copie o link dela."
+          }
+        }
+      }
+    },
+    "That password isn't right.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essa senha não está certa."
           }
         }
       }
@@ -4562,6 +5409,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este CPF já está cadastrado."
+          }
+        }
+      }
+    },
+    "This card already has %lld songs. Remove one to add another.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este card já tem %lld músicas. Remova uma para adicionar outra."
           }
         }
       }
@@ -4643,6 +5501,17 @@
         }
       }
     },
+    "Ticket": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ticket"
+          }
+        }
+      }
+    },
     "Time": {
       "extractionState": "manual",
       "localizations": {
@@ -4672,6 +5541,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hora de treinar. Abra o app para ver seu próximo treino."
+          }
+        }
+      }
+    },
+    "To plan and follow your training, FitCoach stores your workouts, height, weight, age and the measurements your trainer takes. Only you and your trainer can see them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para planejar e acompanhar seu treino, o FitCoach guarda seus treinos, altura, peso, idade e as medidas que seu personal registra. Só você e seu personal podem ver."
           }
         }
       }
@@ -5204,6 +6084,17 @@
         }
       }
     },
+    "Who sees what": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quem vê o quê"
+          }
+        }
+      }
+    },
     "With %@": {
       "extractionState": "manual",
       "localizations": {
@@ -5281,6 +6172,17 @@
         }
       }
     },
+    "Workout song": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Música do treino"
+          }
+        }
+      }
+    },
     "Workout started": {
       "extractionState": "manual",
       "localizations": {
@@ -5299,6 +6201,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Treinos"
+          }
+        }
+      }
+    },
+    "Workouts and body measurements": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treinos e medidas corporais"
           }
         }
       }
@@ -5325,6 +6238,28 @@
         }
       }
     },
+    "You and your trainer": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você e seu personal"
+          }
+        }
+      }
+    },
+    "You can download everything or delete your account at any time in Settings → Privacy and my data.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode baixar tudo ou excluir sua conta quando quiser em Configurações → Privacidade e meus dados."
+          }
+        }
+      }
+    },
     "You're checked in. Ask your trainer to assign a plan.": {
       "extractionState": "manual",
       "localizations": {
@@ -5332,6 +6267,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "Check-in feito. Peça ao seu personal para atribuir um plano."
+          }
+        }
+      }
+    },
+    "Your gym's location": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Localização da sua academia"
+          }
+        }
+      }
+    },
+    "Your health data": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus dados de saúde"
+          }
+        }
+      }
+    },
+    "Your password": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua senha"
           }
         }
       }

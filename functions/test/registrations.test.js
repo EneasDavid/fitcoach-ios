@@ -53,12 +53,13 @@ test('claim: unknown CPF and wrong name give the same 404; an already-used regis
 });
 
 test('profile: e-mail shape, age 12–100, known gender, height 100–250 cm, weight 20–400 kg, password 8–128', () => {
-  const good = { email: ' Ana@Example.COM ', age: 30, gender: 'female', heightCm: 165.04, weightKg: 60.26, password: 'longenough' };
-  assert.deepEqual(r.validateProfile(good), { ok: true, profile: { email: 'ana@example.com', age: 30, gender: 'female', heightCm: 165, weightKg: 60.3 }, password: 'longenough' });
+  const good = { email: ' Ana@Example.COM ', age: 30, gender: 'female', heightCm: 165.04, weightKg: 60.26, password: 'longenough', consentVersion: 1 };
+  assert.deepEqual(r.validateProfile(good), { ok: true, consentVersion: 1, profile: { email: 'ana@example.com', age: 30, gender: 'female', heightCm: 165, weightKg: 60.3 }, password: 'longenough' });
   for (const [patch, reason] of [[{ email: 'ana' }, 'email'], [{ email: 'a@b' }, 'email'], [{ age: 11 }, 'age'], [{ age: 101 }, 'age'], [{ age: '30' }, 'age'],
     [{ gender: 'x' }, 'gender'],
     [{ heightCm: 99 }, 'height'], [{ heightCm: 251 }, 'height'], [{ heightCm: '170' }, 'height'], [{ heightCm: NaN }, 'height'],
-    [{ weightKg: 19 }, 'weight'], [{ weightKg: 401 }, 'weight'], [{ weightKg: undefined }, 'weight'], [{ password: 'short' }, 'password'], [{ password: 'x'.repeat(129) }, 'password']]) {
+    [{ weightKg: 19 }, 'weight'], [{ weightKg: 401 }, 'weight'], [{ weightKg: undefined }, 'weight'], [{ password: 'short' }, 'password'], [{ password: 'x'.repeat(129) }, 'password'],
+    [{ consentVersion: undefined }, 'consent'], [{ consentVersion: 0 }, 'consent'], [{ consentVersion: true }, 'consent'], [{ consentVersion: 99 }, 'consent']]) {
     assert.deepEqual(r.validateProfile({ ...good, ...patch }), { ok: false, reason });
   }
   assert.equal(r.validateProfile(null).ok, false);

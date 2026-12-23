@@ -40,6 +40,8 @@
 	<string>1</string>
 	<key>FacebookAppID</key>
 	<string>$(FACEBOOK_APP_ID)</string>
+	<key>LastFMAPIKey</key>
+	<string>$(LASTFM_API_KEY)</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>whatsapp</string>
@@ -49,6 +51,8 @@
 	<string>FitCoach uses your location only on this device to notice when you arrive at your gym and show today's workout. Your location is never sent to our servers.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>FitCoach uses your location only on this device to notice when you arrive at your gym.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>FitCoach saves a card to your photos only when you choose Save Image.</string>
 	<key>SpotifyClientID</key>
 	<string>$(SPOTIFY_CLIENT_ID)</string>
 	<key>UIApplicationSceneManifest</key>
