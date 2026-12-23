@@ -544,6 +544,7 @@ describe('posts', () => {
     const db = as('s1');
     await assertFails(gatewayWrite(db, path('post-new'), post({ id: 'other' })));
     await assertFails(gatewayWrite(db, path('post-new'), post({ kind: 'advert' })));
+    await assertSucceeds(gatewayWrite(db, path('song-1'), post({ id: 'song-1', kind: 'song', tracks: [{ title: 't', artist: 'a', plays: 1, provider: 'deezer', link: 'https://www.deezer.com/track/3135556' }] })));
     await assertFails(gatewayWrite(db, path('post-new'), post({ title: '' })));
     await assertFails(gatewayWrite(db, path('post-new'), post({ title: 'x'.repeat(161) })));
     await assertFails(gatewayWrite(db, path('post-new'), post({ tracks: Array.from({ length: 11 }, () => ({ title: 't', artist: 'a', plays: 1 })) })));

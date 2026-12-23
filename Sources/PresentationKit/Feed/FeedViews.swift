@@ -2,116 +2,126 @@ import Domain
 import PhotosUI
 import SwiftUI
 
-/// One card. `.list` is the compact version in the feed; `.share` is the fixed 9:16 poster that gets rendered to an image.
+/// One card. `.list` is the version in the feed; `.share` is the poster that becomes a picture (see `SharePosterView` for its designs).
 public struct PostCardView: View {
     public enum Style { case list, share }
 
     private let post: ActivityPost
     private let style: Style
     private let footer: AnyView?
+    private let onRemoveSong: ((String) -> Void)?
 
-    /// - Parameter footer: actions shown at the bottom of a list card (photo, share). Never part of the shared poster.
-    public init(post: ActivityPost, style: Style = .list, footer: AnyView? = nil) {
+    /// - Parameters:
+    ///   - footer: actions shown at the bottom of a list card (song, photo, share). Never part of the shared picture.
+    ///   - onRemoveSong: takes a song the student added off the card, by its link.
+    public init(post: ActivityPost, style: Style = .list, footer: AnyView? = nil, onRemoveSong: ((String) -> Void)? = nil) {
         self.post = post
         self.style = style
         self.footer = footer
+        self.onRemoveSong = onRemoveSong
     }
 
-    private var isShare: Bool { style == .share }
+    @ViewBuilder public var body: some View {
+        switch style {
+        case .share: SharePosterView(post: post, design: .suggested(for: post))
+        case .list: listCard
+        }
+    }
 
-    private var photoImage: Image? { post.photo.flatMap(Avatar.image(from:)) }
-
-    public var body: some View {
-        VStack(alignment: .leading, spacing: isShare ? 22 : 12) {
-            if isShare { Spacer(minLength: 0) }
-            if !isShare, let photoImage {
-                photoImage.resizable().scaledToFill()
-                    .frame(maxWidth: .infinity).frame(height: 200).clipped()
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(alignment: .bottomLeading) {
-                        // The photo is mirrored to the student's trainer; say so right where it is, so nobody is surprised.
-                        Label(String(localized: "Your trainer can see this photo"), systemImage: "person.2.fill")
-                            .font(.caption2.weight(.semibold))
-                            .padding(.horizontal, 8).padding(.vertical, 4)
-                            .background(.ultraThinMaterial, in: Capsule())
-                            .padding(8)
-                    }
-                    .accessibilityLabel(String(localized: "Photo"))
-                    .accessibilityIdentifier("post-photo-\(post.id)")
-            }
-
-            // The title already says what this is ("New PR · Bench", "Workout C"): the kind is just a small icon beside it, not a second label.
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: post.kind.systemImage)
-                    .font(isShare ? .title3 : .subheadline.weight(.semibold))
-                    .foregroundStyle(isShare ? Color.white.opacity(0.85) : Theme.accent)
-                Text(verbatim: post.title)
-                    .font(isShare ? .system(size: 38, weight: .bold, design: .rounded) : .title3.bold())
-                    .foregroundStyle(isShare ? Color.white : Color.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            if let subtitle = post.subtitle {
-                Text(verbatim: subtitle)
-                    .font(isShare ? .system(size: 26, weight: .semibold, design: .rounded) : .headline)
-                    .foregroundStyle(isShare ? Color.white.opacity(0.95) : Color.primary)
-            }
-
-            if !post.stats.isEmpty {
-                HStack(alignment: .top, spacing: isShare ? 28 : 20) {
-                    ForEach(Array(post.stats.prefix(4).enumerated()), id: \.offset) { _, stat in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: stat.value).font(isShare ? .title2.bold() : .headline)
-                            Text(verbatim: stat.label).font(.caption).opacity(0.75)
+    private var listCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            // What the card says is one element for VoiceOver; the songs and the actions below it stay separate, so each can be used.
+            VStack(alignment: .leading, spacing: 12) {
+                if let photoImage = post.photo.flatMap(Avatar.image(from:)) {
+                    photoImage.resizable().scaledToFill()
+                        .parallaxPhoto(height: 200)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(alignment: .bottomLeading) {
+                            // The photo is mirrored to the student's trainer; say so right where it is, so nobody is surprised.
+                            Label(String(localized: "Your trainer can see this photo"), systemImage: "person.2.fill")
+                                .font(.caption2.weight(.semibold))
+                                .padding(.horizontal, 8).padding(.vertical, 4)
+                                .background(.ultraThinMaterial, in: Capsule())
+                                .padding(8)
                         }
-                    }
+                        .accessibilityLabel(String(localized: "Photo"))
+                        .accessibilityIdentifier("post-photo-\(post.id)")
                 }
-                .foregroundStyle(isShare ? Color.white : Color.primary)
-            }
 
-            if !post.tracks.isEmpty {
-                VStack(alignment: .leading, spacing: isShare ? 10 : 6) {
-                    ForEach(Array(post.tracks.prefix(isShare ? 3 : 2).enumerated()), id: \.offset) { _, track in
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Image(systemName: "music.note").font(.footnote)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(verbatim: track.plays > 1 ? "\(track.title)  ×\(track.plays)" : track.title)
-                                    .font(isShare ? .headline : .subheadline.weight(.semibold))
-                                Text(verbatim: [track.artist, track.note].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                                    .font(.caption).opacity(0.75)
+                // The title already says what this is ("New PR · Bench", "Workout C"): the kind is just a small icon beside it, not a second label.
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    kindIcon.foregroundStyle(Theme.accent)
+                    Text(verbatim: post.title).font(.title3.bold()).fixedSize(horizontal: false, vertical: true)
+                }
+                if let subtitle = post.subtitle { Text(verbatim: subtitle).font(.headline) }
+                if !post.stats.isEmpty {
+                    HStack(alignment: .top, spacing: 20) {
+                        ForEach(Array(post.stats.prefix(4).enumerated()), id: \.offset) { _, stat in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(verbatim: stat.value).font(.headline)
+                                Text(verbatim: stat.label).font(.caption).foregroundStyle(.secondary)
                             }
                         }
                     }
                 }
-                .foregroundStyle(isShare ? Color.white : Color.primary)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("post-card-\(post.id)")
 
-            if isShare {
-                Spacer(minLength: 0)
-                Text(verbatim: "FitCoach").font(.headline.weight(.bold)).foregroundStyle(Color.white.opacity(0.8))
-            } else if let footer {
-                footer.frame(maxWidth: .infinity, alignment: .trailing).padding(.top, 2)
-            }
+            ForEach(Array(post.tracks.prefix(4).enumerated()), id: \.offset) { _, track in SongRow(track: track, onRemove: onRemoveSong) }
+            if let footer { footer.padding(.top, 2) }
         }
-        .padding(isShare ? 36 : 16)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(width: isShare ? 360 : nil, height: isShare ? 640 : nil, alignment: .leading)
         .background {
-            if isShare, let photoImage {
-                // The student's own photo behind the poster, darkened so the text stays readable.
-                ZStack {
-                    photoImage.resizable().scaledToFill()
-                    LinearGradient(colors: [.black.opacity(0.15), .black.opacity(0.75)], startPoint: .top, endPoint: .bottom)
-                }
-                .clipped()
-            } else if isShare {
-                LinearGradient(colors: [Theme.accent, Color(red: 0.05, green: 0.2, blue: 0.3)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            } else {
-                RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous).fill(Theme.card)
-            }
+            RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous).fill(Theme.card)
+                .shadow(color: .black.opacity(0.06), radius: 10, y: 4)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("post-card-\(post.id)")
+        .overlay { RoundedRectangle(cornerRadius: Theme.cornerRadius, style: .continuous).strokeBorder(Theme.separator.opacity(0.5), lineWidth: 0.5) }
+    }
+
+    @ViewBuilder private var kindIcon: some View {
+        let icon = Image(systemName: post.kind.systemImage).font(.subheadline.weight(.semibold))
+        if post.kind == .personalRecord { icon.recordGlitch() } else { icon }
+    }
+}
+
+/// A song on a card. Tapping it offers to open it at the service it came from, or to look for it at the others.
+struct SongRow: View {
+    let track: PostTrack
+    let onRemove: ((String) -> Void)?
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Menu {
+            if let provider = track.provider, let url = MusicSearch.url(for: track) {
+                Button(String(localized: "Open in \(provider.displayName)")) { openURL(url) }
+            }
+            ForEach(MusicSearch.services.filter { $0 != track.provider }, id: \.self) { service in
+                if let url = MusicSearch.url(title: track.title, artist: track.artist, at: service) {
+                    Button(String(localized: "Search in \(service.displayName)")) { openURL(url) }
+                }
+            }
+            if let link = track.link, let onRemove {
+                Divider()
+                Button(String(localized: "Remove song"), role: .destructive) { onRemove(link) }
+            }
+        } label: {
+            HStack(spacing: 12) {
+                Cover(track: track).frame(width: 44, height: 44)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: track.plays > 1 ? "\(track.title)  ×\(track.plays)" : track.title).font(.subheadline.weight(.semibold))
+                    if !track.credit.isEmpty { Text(verbatim: track.credit).font(.caption).foregroundStyle(.secondary) }
+                }
+                .lineLimit(1)
+                Spacer(minLength: 0)
+                Image(systemName: "ellipsis").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+            }
+            .contentShape(Rectangle())
+        }
+        .foregroundStyle(.primary)
+        .accessibilityHint(String(localized: "Opens the song in a music app."))
     }
 }
 
@@ -121,7 +131,7 @@ struct SoftCircleButtonStyle: ButtonStyle {
         configuration.label
             .font(.body.weight(.medium))
             .foregroundStyle(Theme.accent)
-            .frame(width: 40, height: 40)
+            .frame(width: 44, height: 44)
             .background(Theme.accent.opacity(configuration.isPressed ? 0.22 : 0.12), in: Circle())
     }
 }
@@ -164,6 +174,7 @@ public struct FeedView: View {
     private let model: FeedViewModel
     private let profileButton: AnyView?
     private let onShare: (ActivityPost) -> Void
+    @State private var songModel: SongLinkViewModel?
 
     /// - Parameter profileButton: the avatar shown at the top-left of every main screen (opens settings).
     public init(model: FeedViewModel, profileButton: AnyView? = nil, onShare: @escaping (ActivityPost) -> Void) {
@@ -176,86 +187,72 @@ public struct FeedView: View {
         NavigationStack {
             ScrollView {
                 LazyVStack(spacing: 16) {
-                    ForEach(model.posts) { post in
-                        PostCardView(post: post, footer: AnyView(
-                            HStack(spacing: 10) {
-                                PostPhotoButton(post: post) { data in Task { await model.setPhoto(data, on: post) } }
-                                Button { onShare(post) } label: { Label(String(localized: "Share"), systemImage: "square.and.arrow.up").labelStyle(.iconOnly) }
-                                    .buttonStyle(SoftCircleButtonStyle())
-                                    .accessibilityLabel(String(localized: "Share"))
-                                    .accessibilityIdentifier("share-post-\(post.id)")
-                            }))
+                    if let message = model.errorMessage {
+                        Label(message, systemImage: "exclamationmark.triangle.fill")
+                            .font(.footnote).foregroundStyle(.red).frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityIdentifier("feed-error")
                     }
-                    if model.isEmpty {
-                        ContentUnavailableView(String(localized: "Nothing here yet"), systemImage: "sparkles",
-                                               description: Text(String(localized: "Finish a workout and your first card shows up here.")))
-                            .padding(.top, 60)
+                    ForEach(model.visiblePosts) { post in
+                        PostCardView(post: post, footer: AnyView(actions(for: post)), onRemoveSong: { link in Task { await model.removeSong(link: link, from: post) } })
+                            .feedEntrance()
+                            .onAppear { model.postAppeared(post) }
                     }
+                    if model.isEmpty { emptyState }
+                    if !model.isLoaded { ProgressView().padding(.top, 60) }
                 }
                 .padding(16)
                 .adaptiveContentWidth()
             }
             .background(Theme.background)
             .navigationTitle(String(localized: "Feed"))
-            .toolbar { ProfileToolbarSlot(profileButton ?? AnyView(EmptyView())) }
-            .task { await model.run() }
-        }
-    }
-}
-
-/// "Share to…": one row per destination. Which ones work is the app's call (`isAvailable`).
-public struct ShareDestinationSheet: View {
-    private let post: ActivityPost
-    private let isAvailable: (ShareDestination) -> Bool
-    private let onSelect: (ShareDestination) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    public init(post: ActivityPost, isAvailable: @escaping (ShareDestination) -> Bool, onSelect: @escaping (ShareDestination) -> Void) {
-        self.post = post
-        self.isAvailable = isAvailable
-        self.onSelect = onSelect
-    }
-
-    public var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    ForEach(ShareDestination.allCases, id: \.self) { destination in
-                        Button {
-                            onSelect(destination)
-                            dismiss()
-                        } label: {
-                            HStack {
-                                Text(verbatim: destination.displayName)
-                                Spacer()
-                                if !isAvailable(destination) {
-                                    Text(String(localized: "Not available")).font(.footnote).foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                        .disabled(!isAvailable(destination))
-                        .accessibilityIdentifier("share-\(destination.rawValue)")
+            .toolbar {
+                ProfileToolbarSlot(profileButton ?? AnyView(EmptyView()))
+                if model.canAddSongs {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { songModel = model.songModel(for: nil) } label: { Label(String(localized: "Song card"), systemImage: "music.note.list") }
+                            .accessibilityIdentifier("new-song-card")
                     }
-                } footer: {
-                    Text(String(localized: "Gymrats has no public sharing API: it receives the card through the system share sheet."))
                 }
             }
-            .navigationTitle(String(localized: "Share"))
-            .navigationBarTitleDisplayModeInline()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(String(localized: "Cancel")) { dismiss() } }
+            .task { await model.run() }
+            .sheet(item: $songModel) { song in SongLinkSheet(model: song) }
+        }
+    }
+
+    /// Adding is quiet, sharing is the point: it is the one filled button on the card.
+    private func actions(for post: ActivityPost) -> some View {
+        HStack(spacing: 10) {
+            if model.canAddSongs {
+                Button { songModel = model.songModel(for: post) } label: { Label(String(localized: "Add song"), systemImage: "music.note").labelStyle(.iconOnly) }
+                    .buttonStyle(SoftCircleButtonStyle())
+                    .accessibilityIdentifier("add-song-\(post.id)")
+            }
+            PostPhotoButton(post: post) { data in Task { await model.setPhoto(data, on: post) } }
+            Spacer(minLength: 0)
+            Button { onShare(post) } label: {
+                Label(String(localized: "Share"), systemImage: "square.and.arrow.up")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.onAccent)
+                    .padding(.horizontal, 18).frame(minHeight: 44)
+                    .background(Theme.accent, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("share-post-\(post.id)")
+        }
+    }
+
+    private var emptyState: some View {
+        ContentUnavailableView {
+            Label(String(localized: "Nothing here yet"), systemImage: "figure.strengthtraining.traditional")
+        } description: {
+            Text(String(localized: "Finish a workout and your first card shows up here."))
+        } actions: {
+            if model.canAddSongs {
+                Button(String(localized: "Make a card from a song")) { songModel = model.songModel(for: nil) }
+                    .buttonStyle(SoftButtonStyle())
+                    .accessibilityIdentifier("empty-song-card")
             }
         }
-        .presentationDetents([.medium])
-    }
-}
-
-private extension View {
-    @ViewBuilder func navigationBarTitleDisplayModeInline() -> some View {
-        #if os(iOS)
-        self.navigationBarTitleDisplayMode(.inline)
-        #else
-        self
-        #endif
+        .padding(.top, 60)
     }
 }

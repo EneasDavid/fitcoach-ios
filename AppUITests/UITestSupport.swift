@@ -28,6 +28,14 @@ class FitCoachUITestCase: XCTestCase {
         app.launch()
     }
 
+    /// Keeps a picture of the screen in the result bundle, so a change can be looked at and not only asserted.
+    func attach(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     /// After a login or an account creation iOS offers to save the password ("Save Password?" / "Salvar Senha?"). It is the right behaviour
     /// for real users, but the sheet covers the whole app and swallows every tap — so tests answer it the way a person would: "Not Now".
     func dismissSavePasswordPrompt() {
@@ -51,7 +59,14 @@ class FitCoachUITestCase: XCTestCase {
         }
         XCTAssertTrue(avatar.waitForExistence(timeout: 10))
         avatar.tap()
-        app.buttons["log-out"].tap()
+        tapLogOut()
+    }
+
+    /// "Log out" is the last row of a lazy list: on a short phone it only exists once the list has been scrolled.
+    func tapLogOut() {
+        let button = app.buttons["log-out"]
+        if !button.waitForExistence(timeout: 3) || !button.isHittable { app.swipeUp() }
+        button.tap()
     }
 
     func signIn(_ identifier: String, password: String) {

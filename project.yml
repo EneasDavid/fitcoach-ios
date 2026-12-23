@@ -71,6 +71,9 @@ targets:
         SpotifyClientID: $(SPOTIFY_CLIENT_ID)
         BackendBaseURL: $(BACKEND_BASE_URL)
         FacebookAppID: $(FACEBOOK_APP_ID)
+        LastFMAPIKey: $(LASTFM_API_KEY)
+        # "Save Image" in the share sheet writes to Photos; without this text iOS stops the app when it is tapped.
+        NSPhotoLibraryAddUsageDescription: FitCoach saves a card to your photos only when you choose Save Image.
         NSLocationAlwaysAndWhenInUseUsageDescription: >-
           FitCoach uses your location only on this device to notice when you arrive at your gym and show today's
           workout. Your location is never sent to our servers.
@@ -93,7 +96,8 @@ targets:
         INFOPLIST_KEY_UIUserInterfaceStyle: Automatic
         SPOTIFY_CLIENT_ID: ""
         BACKEND_BASE_URL: ""           # https://southamerica-east1-<project>.cloudfunctions.net
-        FACEBOOK_APP_ID: 
+        FACEBOOK_APP_ID: ""
+        LASTFM_API_KEY: ""
     scheme:
       testTargets: [FitCoachTests, FitCoachUITests]
       gatherCoverageData: true

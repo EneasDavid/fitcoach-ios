@@ -44,10 +44,10 @@ public struct PublishWorkoutPostUseCase: Sendable {
         }
 
         let history = try await logs.logs(studentID: log.studentID, planID: nil, since: nil)
-        var post = composer.workoutPost(log: log, history: history, plays: found, deviceID: deviceID, now: now())
-        // Publishing again must never erase the photo the student attached to this card.
-        post.photo = try? await posts.posts(studentID: log.studentID).first { $0.id == post.id }?.photo
-        return try await posts.save(post)
+        let post = composer.workoutPost(log: log, history: history, plays: found, deviceID: deviceID, now: now())
+        // Publishing again must never erase what the student added to this card (a photo, songs).
+        let previous = try? await posts.posts(studentID: log.studentID).first { $0.id == post.id }
+        return try await posts.save(post.keepingStudentContent(of: previous))
     }
 
     static func merge(_ a: [TrackPlay], _ b: [TrackPlay]) -> [TrackPlay] {

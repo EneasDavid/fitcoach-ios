@@ -24,16 +24,22 @@ enum AppEnvironment: Equatable {
     /// build that lost its plist must fail loudly, not quietly ship as a demo with fake data.
     static func detect(_ info: ProcessInfo = .processInfo, firebaseConfigured: Bool = AppEnvironment.hasFirebaseConfiguration()) -> AppEnvironment {
         let arguments = info.arguments
-        let hostedByTests = info.environment["XCTestConfigurationFilePath"] != nil
-            || info.environment["XCTestBundlePath"] != nil
-            || info.environment["XCTestSessionIdentifier"] != nil
-        if arguments.contains("-UITestMode") || hostedByTests {
+        if isAutomated(info) {
             return .uiTesting(startOffline: arguments.contains("-UITestOffline"))
         }
         if !firebaseConfigured && allowsDemoFallback {
             return .uiTesting(startOffline: arguments.contains("-UITestOffline"))
         }
         return .production
+    }
+
+    /// Launched by a test (or with `-UITestMode`): nothing may touch the network. The demo a person opens on their phone is **not** this:
+    /// its training data is made up, but its music connections are real.
+    static func isAutomated(_ info: ProcessInfo = .processInfo) -> Bool {
+        info.arguments.contains("-UITestMode")
+            || info.environment["XCTestConfigurationFilePath"] != nil
+            || info.environment["XCTestBundlePath"] != nil
+            || info.environment["XCTestSessionIdentifier"] != nil
     }
 
     /// True once the Firebase client config (the file the Firebase console generates; git-ignored) is inside the app bundle.
@@ -112,6 +118,10 @@ final class AppContainer {
     let config = AppConfig.load()
     @ObservationIgnored let records: SealedRecordStore
     @ObservationIgnored let spotifyTokens: SpotifyTokenStore?
+    @ObservationIgnored let lastfm: LastFMHistoryClient?
+    @ObservationIgnored let lastfmAccount: LastFMAccount
+    /// Turns a pasted Spotify / Deezer / YouTube Music link into a song.
+    @ObservationIgnored let songs: any MusicLinkResolving
     @ObservationIgnored let backend: IntegrationBackendClient?
     @ObservationIgnored let gymLocator: any GymLocating
 
@@ -137,9 +147,9 @@ final class AppContainer {
     init(_ environment: AppEnvironment) throws {
         self.environment = environment
         let isProduction = environment == .production
-        // Demo and UI-test launches always start from factory settings (data saver, remembered chart choices, gym switch): a value
-        // left over from a previous run must never change what the next run does.
-        if !isProduction, let domain = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: domain) }
+        // Test launches always start from factory settings (data saver, remembered chart choices, gym switch): a value left over from a
+        // previous run must never change what the next run does. The demo a person opens keeps their choices.
+        if AppEnvironment.isAutomated(), let domain = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: domain) }
 
         // Security: secrets in the Keychain, two independent derived keys (records / queue).
         let secrets: any SecureStoring = isProduction ? KeychainStore(service: "com.fitcoach.app") : InMemorySecureStore()
@@ -215,8 +225,15 @@ final class AppContainer {
         self.records = records
 
         // Integrations. Spotify: public client id + PKCE, tokens in the Keychain. Strava + Google Places: through our Cloud
-        // Functions only (the client secret / API key never leave the server). Demo and UI-test builds never touch the network.
-        spotifyTokens = isProduction ? config.spotifyClientID.map { SpotifyTokenStore(clientID: $0, secrets: secrets) } : nil
+        // Functions only (the client secret / API key never leave the server). Automated runs never touch the network; the demo a person
+        // opens does connect to music, with its tokens in the Keychain so they survive a restart.
+        let isAutomated = AppEnvironment.isAutomated()
+        let musicSecrets: any SecureStoring = isProduction || isAutomated ? secrets : KeychainStore(service: "com.fitcoach.app.demo-music")
+        spotifyTokens = isAutomated ? nil : config.spotifyClientID.map { SpotifyTokenStore(clientID: $0, secrets: musicSecrets) }
+        let lastfmAccount = LastFMAccount(secrets: musicSecrets)
+        self.lastfmAccount = lastfmAccount
+        lastfm = isAutomated ? nil : config.lastfmAPIKey.map { LastFMHistoryClient(apiKey: $0, account: lastfmAccount) }
+        songs = isAutomated ? StubSongResolver() : MusicLinkResolver(processArtwork: { ProfilePhoto.process($0, maxSide: 240, quality: 0.7) })
         if isProduction, let base = config.backendBaseURL {
             let credentials = FirebaseBackendCredentials()
             backend = IntegrationBackendClient(baseURL: base, credentials: credentials)
@@ -272,6 +289,8 @@ final class AppContainer {
             await self.evaluatePresence()          // a visit may have crossed the minimum stay while the app was asleep
         }
 
+        hasSharedCard = UserDefaults.standard.bool(forKey: Self.hasSharedKey)
+        hidesFirstSteps = UserDefaults.standard.bool(forKey: Self.hidesFirstStepsKey)
         mediaPolicy.dataSaverEnabled = UserDefaults.standard.bool(forKey: Self.dataSaverKey)
         mediaObserver = MediaEnvironmentObserver(policy: mediaPolicy, forceCellular: ProcessInfo.processInfo.arguments.contains("-UITestCellular"))
         mediaObserver?.start()
@@ -322,6 +341,7 @@ final class AppContainer {
         presence = nil
         await arrival?.stopConsuming()
         await dispatcher.stop()
+        await disconnectMusic()                 // the next person on this phone must not inherit this one's Spotify or Last.fm
         try? keyProvider.destroyKeys()
         try? persistence.deleteAllData()
         userID = nil
@@ -462,6 +482,7 @@ final class AppContainer {
         if environment == .production {
             try? session?.signOut()          // the auth listener then runs `signedOut()` (crypto-shred + sign-in screen)
         } else {
+            await disconnectMusic()
             userID = nil
             role = nil
             displayName = ""
@@ -542,22 +563,101 @@ final class AppContainer {
         })
     }
 
+    // MARK: Music
+
+    /// Where listening history comes from: Spotify when connected, else Last.fm. `nil` when this build has neither.
+    var musicHistory: PreferredMusicHistory? {
+        var sources: [any MusicHistoryProviding] = []
+        if let spotifyTokens { sources.append(SpotifyHistoryClient(tokens: spotifyTokens)) }
+        if let lastfm { sources.append(lastfm) }
+        return sources.isEmpty ? nil : PreferredMusicHistory(sources)
+    }
+
+    func disconnectMusic() async {
+        await spotifyTokens?.disconnect()
+        lastfmAccount.disconnect()
+    }
+
+    // MARK: Privacy (LGPD): a copy of everything, and erasing the account
+
+    func makePrivacyModel() -> PrivacyViewModel {
+        PrivacyViewModel(export: { [weak self] in
+            guard let self else { throw CocoaError(.fileWriteUnknown) }
+            return try await self.exportPersonalData()
+        }, delete: { [weak self] password in try await self?.deleteAccount(password: password) })
+    }
+
+    private func exportPersonalData() async throws -> URL {
+        guard let uid = userID else { throw CocoaError(.fileWriteUnknown) }
+        let export = PersonalDataExport(
+            exportedAt: Date(), name: displayName,
+            workouts: try await logs.logs(studentID: uid, planID: nil, since: nil),
+            plans: try await plans.plans(studentID: uid),
+            bodyMeasurements: try await bodyComposition.checkpoints(studentID: uid),
+            checkIns: try await checkIns.checkIns(studentID: uid, since: nil),
+            cards: try await posts.posts(studentID: uid),
+            externalActivities: try await externalActivities.activities(studentID: uid, since: nil),
+            songsPlayed: try await trackPlays()?.plays(studentID: uid, from: .distantPast, to: .distantFuture) ?? [])
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("FitCoach-meus-dados.json")
+        // Readable only while the phone is unlocked; iOS empties this folder by itself.
+        try export.json().write(to: file, options: [.atomic, .completeFileProtection])
+        return file
+    }
+
+    /// Confirms the password, erases everything on the server, then on this phone.
+    private func deleteAccount(password: String) async throws {
+        guard let uid = userID else { return }
+        if environment == .production {
+            guard let session, let base = config.backendBaseURL else { throw AccountDeletionError.notConfigured }
+            try await session.confirmPassword(password)
+            try await AccountDeletionClient(baseURL: base, credentials: FirebaseBackendCredentials()).deleteAccount()
+            try? session.signOut()                  // → `signedOut()`: keys destroyed, rows deleted, music disconnected
+        } else {
+            guard await registrationDirectory?.removeStudent(uid, password: password) == true else { throw AccountDeletionError.wrongPassword }
+            try? persistence.deleteAllData()
+            await signOut()
+        }
+        try? FileManager.default.removeItem(at: FileManager.default.temporaryDirectory.appendingPathComponent("FitCoach-meus-dados.json"))
+    }
+
     // MARK: Feed
+
+    private static let cardDesignKey = "card.design"
+    private static let hasSharedKey = "firstSteps.shared"
+    private static let hidesFirstStepsKey = "firstSteps.hidden"
+
+    /// The look the student last shared with (a taste, not personal data: UserDefaults is fine).
+    var cardDesign: CardDesign? {
+        get { UserDefaults.standard.data(forKey: Self.cardDesignKey).flatMap { try? JSONDecoder().decode(CardDesign.self, from: $0) } }
+        set { UserDefaults.standard.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.cardDesignKey) }
+    }
+
+    private(set) var hasSharedCard = false
+    private(set) var hidesFirstSteps = false
+
+    func markCardShared() {
+        hasSharedCard = true
+        UserDefaults.standard.set(true, forKey: Self.hasSharedKey)
+    }
+
+    func hideFirstSteps() {
+        hidesFirstSteps = true
+        UserDefaults.standard.set(true, forKey: Self.hidesFirstStepsKey)
+    }
 
     /// After a workout: build the shareable card (with the songs that were playing, if the student allows it).
     func publishPost(for log: WorkoutLog) async {
         guard let uid = userID, let plays = trackPlays() else { return }
         let includeMusic = (try? await sharingPreferences.preferences(studentID: uid).includeMusicInPosts) ?? false
-        let music: SpotifyHistoryClient? = spotifyTokens.map { SpotifyHistoryClient(tokens: $0) }
-        _ = try? await PublishWorkoutPostUseCase(logs: logs, posts: posts, plays: plays, music: music)
+        _ = try? await PublishWorkoutPostUseCase(logs: logs, posts: posts, plays: plays, music: musicHistory)
             .execute(log: log, deviceID: deviceID, includeMusic: includeMusic)
     }
 
-    /// Imports today's listening history and refreshes "Playlist of the day". Opt-in, and a no-op when Spotify isn't connected.
+    /// Imports today's listening history and refreshes "Playlist of the day". Opt-in, and a no-op when no music service is connected.
     func syncListening() async {
-        guard let uid = userID, let tokens = spotifyTokens, let plays = trackPlays() else { return }
+        guard let uid = userID, let music = musicHistory, let plays = trackPlays() else { return }
         let includeMusic = (try? await sharingPreferences.preferences(studentID: uid).includeMusicInPosts) ?? false
-        _ = try? await SyncListeningUseCase(music: SpotifyHistoryClient(tokens: tokens), plays: plays, posts: posts)
+        _ = try? await SyncListeningUseCase(music: music, plays: plays, posts: posts)
             .execute(studentID: uid, deviceID: deviceID, includeMusic: includeMusic)
     }
 
@@ -664,6 +764,11 @@ final class AppContainer {
             try? await provider.startMonitoring()
             provider.simulate(.entered, venue: GymVenue(id: "ui-gym", name: "Smart Fit Centro", latitude: -9.66, longitude: -35.73),
                               at: now.addingTimeInterval(-31 * 60))
+        }
+        // The demo's switches live in memory, its music connection in the Keychain: after a restart, a connected service goes on working.
+        if await musicHistory?.isConnected == true, var preferences = try? await sharingPreferences.preferences(studentID: student) {
+            preferences.includeMusicInPosts = true
+            _ = try? await sharingPreferences.save(preferences)
         }
         if asTrainer { userID = "ui-trainer"; role = .trainer; displayName = "Personal Demo" }
         await dispatcher.start()

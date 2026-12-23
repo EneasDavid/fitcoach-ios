@@ -216,11 +216,12 @@ struct PostComposerTests {
                                 tracks: [PostTrack(title: "Eye of the Tiger", artist: "Survivor", plays: 3, note: "Playing when you hit it")],
                                 meta: Fx.meta())
         let text = ShareTextComposer.text(for: post)
-        #expect(text.contains("🏆 New PR · Bench Press"))
+        #expect(text.hasPrefix("New PR · Bench Press"))
         #expect(text.contains("85 kg × 5"))
         #expect(text.contains("Sets 9"))
-        #expect(text.contains("🎵 Eye of the Tiger — Survivor ×3 (Playing when you hit it)"))
+        #expect(text.contains("Eye of the Tiger — Survivor ×3 (Playing when you hit it)"))
         #expect(text.hasSuffix("#FitCoach"))
+        #expect(!text.unicodeScalars.contains { $0.properties.isEmojiPresentation })
     }
 }
 

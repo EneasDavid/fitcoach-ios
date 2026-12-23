@@ -62,16 +62,16 @@ struct SideloadUpdatePrompt: ViewModifier {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await checker.check() } }
             }
-            .alert("Nova versão disponível",
+            .alert("New version available",
                    isPresented: Binding(get: { checker.available != nil },
                                         set: { if !$0 { checker.available = nil } }),
                    presenting: checker.available) { _ in
-                Button("Instalar pelo AltStore") { openURL(SideloadUpdateChecker.altStoreInstall) }
-                Button("Instalar pelo SideStore") { openURL(SideloadUpdateChecker.sideStoreInstall) }
-                Button("Ver como instalar") { openURL(SideloadUpdateChecker.installGuide) }
-                Button("Depois", role: .cancel) {}
+                Button("Install with AltStore") { openURL(SideloadUpdateChecker.altStoreInstall) }
+                Button("Install with SideStore") { openURL(SideloadUpdateChecker.sideStoreInstall) }
+                Button("See how to install") { openURL(SideloadUpdateChecker.installGuide) }
+                Button("Later", role: .cancel) {}
             } message: { update in
-                Text("A build \(update.id) do FitCoach já está pronta. Toque para reinstalar com o seu Apple ID.")
+                Text("FitCoach build \(update.id) is ready. Tap to reinstall it with your Apple ID.")
             }
     }
 }

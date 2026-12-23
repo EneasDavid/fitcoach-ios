@@ -79,6 +79,18 @@ final class FirebaseSession {
         try Auth.auth().signOut()
     }
 
+    /// Signs in again with the password: the server only erases an account right after a fresh sign-in.
+    func confirmPassword(_ password: String) async throws {
+        guard let user = Auth.auth().currentUser, let email = user.email else { throw AccountDeletionError.failed }
+        do {
+            _ = try await user.reauthenticate(with: EmailAuthProvider.credential(withEmail: email, password: password))
+            _ = try await user.getIDTokenResult(forcingRefresh: true)         // the next request must carry the new `auth_time`
+        } catch let error as NSError {
+            let offline = error.domain == AuthErrorDomain && error.code == AuthErrorCode.networkError.rawValue
+            throw offline ? AccountDeletionError.offline : AccountDeletionError.wrongPassword
+        }
+    }
+
     /// The trainer a student is linked to (set server-side when the account was created).
     func trainerID(uid: UserID) async -> UserID? {
         guard let raw = try? await Firestore.firestore().collection("users").document(uid.rawValue).getDocument().data()?["trainerID"] as? String else { return nil }

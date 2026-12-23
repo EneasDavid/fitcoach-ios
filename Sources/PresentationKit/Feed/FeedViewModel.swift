@@ -19,8 +19,19 @@ public final class FeedViewModel {
     /// Mirrors a photo to where the student's trainer can see it. `nil` keeps photos on the card only.
     @ObservationIgnored private let attach: AttachPostPhotoUseCase?
 
+    /// Reads song links. `nil` hides everything about adding songs.
+    @ObservationIgnored private let songs: (any MusicLinkResolving)?
+    @ObservationIgnored private let deviceID: String
+
+    /// Cards are drawn a page at a time: a year of training must not decode every photo at once.
+    public static let pageSize = 15
+    public private(set) var visibleCount = FeedViewModel.pageSize
+
     public init(studentID: UserID, posts: any PostRepository, photos: (any SharedPhotoRepository)? = nil,
+                songs: (any MusicLinkResolving)? = nil, deviceID: String = "",
                 processPhoto: @escaping (Data) -> Data? = { $0 }) {
+        self.songs = songs
+        self.deviceID = deviceID
         self.studentID = studentID
         self.repository = posts
         self.attach = photos.map { AttachPostPhotoUseCase(posts: posts, photos: $0) }
@@ -50,6 +61,34 @@ public final class FeedViewModel {
 
     public func dismissError() { errorMessage = nil }
 
+    // MARK: Pages
+
+    public var visiblePosts: [ActivityPost] { Array(posts.prefix(visibleCount)) }
+
+    /// Loads the next page when the last visible card shows up.
+    public func postAppeared(_ post: ActivityPost) {
+        if visibleCount < posts.count, post.id == visiblePosts.last?.id { visibleCount += Self.pageSize }
+    }
+
+    // MARK: Songs
+
+    public var canAddSongs: Bool { songs != nil }
+
+    /// The "paste a link" sheet, for a card or (with `nil`) for a new one.
+    public func songModel(for post: ActivityPost?) -> SongLinkViewModel? {
+        guard let songs else { return nil }
+        return SongLinkViewModel(resolver: songs) { [repository, studentID, deviceID] song in
+            _ = try await AddSongUseCase(posts: repository).execute(song, to: post, studentID: studentID, deviceID: deviceID)
+        }
+    }
+
+    public func removeSong(link: String, from post: ActivityPost) async {
+        do {
+            _ = try await AddSongUseCase(posts: repository).remove(link: link, from: post)
+            errorMessage = nil
+        } catch { errorMessage = String(localized: "Couldn't remove the song.") }
+    }
+
     public var isEmpty: Bool { isLoaded && posts.isEmpty }
 
     public func run() async {
@@ -67,6 +106,7 @@ public extension PostKind {
         case .workout: return "figure.strengthtraining.traditional"
         case .playlistOfTheDay: return "headphones"
         case .externalActivity: return "figure.run"
+        case .song: return "music.note"
         }
     }
 
@@ -76,6 +116,7 @@ public extension PostKind {
         case .workout: return String(localized: "Workout")
         case .playlistOfTheDay: return String(localized: "Playlist of the day")
         case .externalActivity: return String(localized: "Activity")
+        case .song: return String(localized: "Song")
         }
     }
 }

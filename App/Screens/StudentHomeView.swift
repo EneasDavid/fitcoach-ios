@@ -15,7 +15,8 @@ final class StudentHomeViewModel {
     private(set) var errorMessage: String?
 
     @ObservationIgnored private let container: AppContainer
-    @ObservationIgnored private var history: [WorkoutLog] = []
+    private var history: [WorkoutLog] = []
+    private var posts: [ActivityPost]?
 
     init(container: AppContainer) {
         self.container = container
@@ -31,8 +32,20 @@ final class StudentHomeViewModel {
             group.addTask { @MainActor in
                 for await logs in self.container.logs.observeLogs(studentID: student) { self.history = logs; self.recompute() }
             }
+            group.addTask { @MainActor in
+                for await posts in self.container.posts.observePosts(studentID: student) { self.posts = posts }
+            }
         }
     }
+
+    /// `nil` while loading, once everything is done, or when the student hid it.
+    var firstSteps: FirstSteps? {
+        guard let posts, !container.hidesFirstSteps else { return nil }
+        let steps = FirstSteps(logs: history, posts: posts, hasShared: container.hasSharedCard)
+        return steps.isComplete ? nil : steps
+    }
+
+    func hideFirstSteps() { container.hideFirstSteps() }
 
     private func recompute() {
         next = plan.flatMap { WorkoutSequencer().next(plan: $0, logs: history, now: Date()) }
@@ -63,6 +76,7 @@ final class StudentHomeViewModel {
 struct StudentHomeView: View {
     let model: StudentHomeViewModel
     let profileButton: AnyView
+    let onOpenFeed: () -> Void
 
     var body: some View {
         NavigationStack {
@@ -75,6 +89,11 @@ struct StudentHomeView: View {
                         ContentUnavailableView(String(localized: "No plan yet"), systemImage: "list.bullet.clipboard",
                                                description: Text(String(localized: "Your trainer will assign one soon.")))
                             .padding(.top, 60)
+                    }
+                    if let steps = model.firstSteps {
+                        FirstStepsCard(steps: steps, onSelect: { step in
+                            if step == .finishWorkout { Task { await model.startWorkout() } } else { onOpenFeed() }
+                        }, onDismiss: { model.hideFirstSteps() })
                     }
                     if let message = model.errorMessage { Text(message).foregroundStyle(.red) }
                 }

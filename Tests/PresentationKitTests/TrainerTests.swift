@@ -557,7 +557,9 @@ struct FirstAccessTests {
         model.email = "maria@example.com"; model.ageText = "28"; model.gender = .female; model.heightText = "170"; model.weightText = "70"
         model.password = "longenough"; model.confirmPassword = "different"
         #expect(!model.canSubmit)
-        model.confirmPassword = "longenough"; #expect(model.canSubmit)
+        model.confirmPassword = "longenough"
+        #expect(!model.canSubmit)                                              // everything filled in, but no consent to use health data
+        model.acceptsHealthData = true; #expect(model.canSubmit)
         model.ageText = "11"; #expect(!model.canSubmit)
         model.ageText = "x"; #expect(!model.canSubmit)
         model.ageText = "28"; model.password = "short"; model.confirmPassword = "short"; #expect(!model.canSubmit)
@@ -575,7 +577,8 @@ struct FirstAccessTests {
         #expect(capture.user == SignedInUser(userID: "stu", role: .student, displayName: "Maria Souza"))
         #expect(model.password.isEmpty && model.confirmPassword.isEmpty)
         let sent = await service.completed.first
-        #expect(sent?.0 == NewStudentProfile(email: "maria@example.com", age: 28, gender: .female, heightCm: 170, weightKg: 70) && sent?.1 == "longenough")
+        #expect(sent?.0 == NewStudentProfile(email: "maria@example.com", age: 28, gender: .female, heightCm: 170, weightKg: 70,
+                                             consentVersion: HealthDataConsent.currentVersion) && sent?.1 == "longenough")
     }
 
     @Test("Each failure has its own plain message; going back clears the ticket")
@@ -591,7 +594,7 @@ struct FirstAccessTests {
         await service.setErrors()
         await model.continueTapped()
         model.email = "m@x.co"; model.ageText = "30"; model.heightText = "170"; model.weightText = "70"
-        model.password = "longenough"; model.confirmPassword = "longenough"
+        model.password = "longenough"; model.confirmPassword = "longenough"; model.acceptsHealthData = true
         await service.setErrors(complete: .alreadyClaimed)
         await model.submit()
         #expect(model.errorMessage != nil && model.step == .profile)
@@ -618,7 +621,7 @@ struct FirstAccessTests {
         model.cpf = "529.982.247-25"; model.fullName = "Maria Souza"
         await model.continueTapped()
         model.email = "maria@example.com"; model.ageText = "28"; model.gender = .female; model.heightText = "1,655"; model.weightText = "61,24"
-        model.password = "longenough"; model.confirmPassword = "longenough"
+        model.password = "longenough"; model.confirmPassword = "longenough"; model.acceptsHealthData = true
         await model.submit()
         let sent = await service.completed.first?.0
         #expect(sent?.heightCm == 165.5 && sent?.weightKg == 61.24)

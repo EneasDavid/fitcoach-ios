@@ -1,7 +1,16 @@
 import Foundation
 
 public enum MusicProvider: String, Codable, Sendable, CaseIterable {
-    case spotify
+    case spotify, deezer, youtubeMusic, lastfm
+
+    public var displayName: String {
+        switch self {
+        case .spotify: return "Spotify"
+        case .deezer: return "Deezer"
+        case .youtubeMusic: return "YouTube Music"
+        case .lastfm: return "Last.fm"
+        }
+    }
 }
 
 /// One time a track was played. Tracks only — no podcasts, no playlists, no account data.

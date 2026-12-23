@@ -99,7 +99,7 @@ public struct ExternalActivity: Syncable, Equatable {
 // MARK: - Feed posts
 
 public enum PostKind: String, Codable, Sendable {
-    case workout, personalRecord, playlistOfTheDay, externalActivity
+    case workout, personalRecord, playlistOfTheDay, externalActivity, song
 }
 
 public struct PostStat: Codable, Equatable, Sendable {
@@ -114,9 +114,19 @@ public struct PostTrack: Codable, Equatable, Sendable {
     public var plays: Int
     /// e.g. "Playing when you hit the PR".
     public var note: String?
-    public init(title: String, artist: String, plays: Int, note: String? = nil) {
+    /// Where the song lives. Set for songs the student added from a link; automatic ones leave it empty.
+    public var provider: MusicProvider?
+    /// The song's canonical https page at `provider`. A song with a link was **added by the student**: refreshing a card never drops it.
+    public var link: String?
+    /// A small JPEG of the cover (kept with the card, so opening the feed never calls a music service).
+    public var artwork: Data?
+
+    public init(title: String, artist: String, plays: Int, note: String? = nil, provider: MusicProvider? = nil, link: String? = nil, artwork: Data? = nil) {
         self.title = title; self.artist = artist; self.plays = plays; self.note = note
+        self.provider = provider; self.link = link; self.artwork = artwork
     }
+
+    public var isAddedByStudent: Bool { link != nil }
 }
 
 /// A generated, shareable card of what the student did. Everything on it is already known on the device.
@@ -150,6 +160,19 @@ public struct ActivityPost: Syncable, Equatable {
         self.sourceLogID = sourceLogID
         self.sourceActivityID = sourceActivityID
         self.meta = meta
+    }
+
+    /// How many songs a student can pin to one card (covers live in the document, which Firestore caps at 1 MiB).
+    public static let maxAddedSongs = 3
+
+    /// What the student put on the previous version of this card — the photo and the songs they added — carried to a regenerated one.
+    public func keepingStudentContent(of previous: ActivityPost?) -> ActivityPost {
+        guard let previous else { return self }
+        var merged = self
+        merged.photo = previous.photo
+        let added = previous.tracks.filter(\.isAddedByStudent)
+        merged.tracks = added + tracks.filter { track in !added.contains { $0.title == track.title && $0.artist == track.artist } }
+        return merged
     }
 }
 

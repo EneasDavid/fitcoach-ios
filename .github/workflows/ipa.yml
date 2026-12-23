@@ -27,6 +27,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: LGPD (o código bate com docs/lgpd/inventory.json)
+        run: python3 scripts/ci/lgpd_check.py
+
       - name: Xcode mais recente (o app usa APIs do iOS 26)
         run: scripts/ci/select_xcode.sh
 
@@ -54,6 +57,11 @@ jobs:
       - name: Compila sem assinatura (incremental)
         env:
           BUILD_NUMBER: ${{ github.run_number }}
+          # Identificadores públicos (não são segredos): Settings → Secrets and variables → Actions → Variables.
+          # Sem eles o app compila igual e a conexão aparece como "não configurada".
+          SPOTIFY_CLIENT_ID: ${{ vars.SPOTIFY_CLIENT_ID }}
+          LASTFM_API_KEY: ${{ vars.LASTFM_API_KEY }}
+          FACEBOOK_APP_ID: ${{ vars.FACEBOOK_APP_ID }}
         run: |
           set -o pipefail
           build() {
@@ -66,6 +74,7 @@ jobs:
               COMPILER_INDEX_STORE_ENABLE=NO \
               CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
               FITCOACH_EXTRA_SWIFT_CONDITIONS=SIDELOAD \
+              SPOTIFY_CLIENT_ID="$SPOTIFY_CLIENT_ID" LASTFM_API_KEY="$LASTFM_API_KEY" FACEBOOK_APP_ID="$FACEBOOK_APP_ID" \
               | tail -60
           }
           # Se o cache estiver inconsistente, descarta e compila do zero uma vez.

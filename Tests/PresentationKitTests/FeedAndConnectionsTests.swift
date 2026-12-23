@@ -78,6 +78,14 @@ final class FakeActions: ConnectionsActions {
         current.spotifyConnected = true
     }
     func disconnectSpotify() async { calls.append("spotify:disconnect"); current.spotifyConnected = false }
+    var check: MusicCheck = .nothingRecent(.spotify)
+    func connectLastFM(user: String) async throws {
+        calls.append("lastfm:\(user)")
+        if let failure { throw failure }
+        current.lastfmUser = user
+    }
+    func disconnectLastFM() async { calls.append("lastfm:disconnect"); current.lastfmUser = nil }
+    func checkMusic() async -> MusicCheck { check }
     func connectStrava() async throws { calls.append("strava:connect"); if let failure { throw failure } }
     func disconnectStrava() async throws { calls.append("strava:disconnect"); if let failure { throw failure } }
 }
@@ -120,7 +128,7 @@ struct FeedTests {
 
     @Test("Every kind has an icon and a name, and every destination a label")
     func labels() {
-        for kind in [PostKind.workout, .personalRecord, .playlistOfTheDay, .externalActivity] {
+        for kind in [PostKind.workout, .personalRecord, .playlistOfTheDay, .externalActivity, .song] {
             #expect(!kind.systemImage.isEmpty && !kind.displayName.isEmpty)
         }
         #expect(ShareDestination.allCases.allSatisfy { !$0.displayName.isEmpty })
@@ -128,7 +136,7 @@ struct FeedTests {
 
     @Test("Cards and sheets build in every state")
     func viewsBuild() {
-        for kind in [PostKind.workout, .personalRecord, .playlistOfTheDay, .externalActivity] {
+        for kind in [PostKind.workout, .personalRecord, .playlistOfTheDay, .externalActivity, .song] {
             _ = PostCardView(post: FeedFx.post("x", kind: kind)).body
             _ = PostCardView(post: FeedFx.post("x", kind: kind), style: .share).body
         }
@@ -136,7 +144,7 @@ struct FeedTests {
         _ = PostCardView(post: bare).body
         _ = PostCardView(post: bare, style: .share).body
         _ = FeedView(model: FeedViewModel(studentID: PFx.student, posts: FakePosts()), onShare: { _ in }).body
-        _ = ShareDestinationSheet(post: FeedFx.post("x"), isAvailable: { $0 != .instagramStories }, onSelect: { _ in }).body
+        _ = ShareComposerView(post: FeedFx.post("x"), isAvailable: { $0 != .instagramStories }, onShare: { _, _ in }).body
     }
 
     @Test("The share poster renders to a 1080 × 1920 image")
@@ -242,12 +250,38 @@ struct ConnectionsTests {
         #expect(actions.calls == ["spotify:connect", "spotify:disconnect"] && !model.status.spotifyConnected)
     }
 
+    @Test("Connecting a music service turns its songs on and proves it answers; disconnecting the last one turns them off")
+    func musicComesOnWithTheConnection() async {
+        let (model, actions, prefs, _) = make()
+        actions.check = .lastSong(.lastfm, title: "Eye of the Tiger", artist: "Survivor", at: Date())
+        model.lastfmUserText = "ana"
+        await model.connectLastFM()
+        #expect(actions.calls == ["lastfm:ana"] && model.status.lastfmUser == "ana" && model.status.isMusicConnected)
+        #expect(prefs.savedValues.last?.includeMusicInPosts == true)
+        #expect(model.musicCheck?.isWorking == true && model.musicCheck?.message().contains("Eye of the Tiger") == true && model.busy == nil)
+
+        await model.disconnectLastFM()
+        #expect(model.musicCheck == nil && !model.status.isMusicConnected && prefs.savedValues.last?.includeMusicInPosts == false)
+    }
+
+    @Test("A connection that failed turns nothing on, and says why")
+    func failedMusicConnection() async {
+        let (model, actions, prefs, _) = make()
+        actions.failure = ConnectionFailure.profileNotReadable
+        model.lastfmUserText = "nobody"
+        await model.connectLastFM()
+        #expect(model.errorMessage?.contains("Last.fm") == true && prefs.savedValues.isEmpty && model.musicCheck == nil)
+        for check in [MusicCheck.nothingRecent(.spotify), .needsReconnecting(.spotify), .unreachable(.lastfm), .notConnected] { #expect(!check.message().isEmpty) }
+        #expect(!MusicCheck.unreachable(.spotify).isWorking && MusicCheck.nothingRecent(.spotify).isWorking)
+    }
+
     @Test("The screen builds in each state")
     func viewBuilds() async {
         let actions = FakeActions()
         let (model, _, _, _) = make(actions)
         _ = ConnectionsView(model: model, gymPicker: { AnyView(EmptyView()) }).body
-        actions.current = ConnectionStatus(gymDetectionOn: true, gymName: "Gym", spotifyAvailable: true, spotifyConnected: true, stravaAvailable: true)
+        actions.current = ConnectionStatus(gymDetectionOn: true, gymName: "Gym", spotifyAvailable: true, spotifyConnected: true, stravaAvailable: true,
+                                           lastfmAvailable: true, lastfmUser: "ana")
         let task = Task { await model.run() }
         #expect(await FeedFx.wait { model.status.spotifyConnected })
         _ = ConnectionsView(model: model, gymPicker: { AnyView(EmptyView()) }).body

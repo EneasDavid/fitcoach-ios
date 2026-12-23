@@ -1,0 +1,31 @@
+# Asks Spotify, Deezer, YouTube Music and Last.fm for real, with the same Swift code the app ships. The rest of the suite uses recorded
+# answers, so it can't notice a service changing its API; this can. It never blocks a pull request's other checks.
+name: Music (live)
+
+on:
+  pull_request:
+    paths: ["Sources/DataKit/MusicLinkResolver.swift", "Sources/DataKit/LastFM.swift", "Sources/Domain/Entities/MusicLink.swift", "Tests/DataKitTests/MusicLiveTests.swift", ".github/workflows/music-live.yml"]
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: music-live-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: "[macOS] Real answers from the music services"
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    env:
+      FITCOACH_LIVE_MUSIC: "1"
+      LASTFM_API_KEY: ${{ vars.LASTFM_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: scripts/ci/select_xcode.sh
+      - run: swift test --filter MusicLiveTests

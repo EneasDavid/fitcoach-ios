@@ -1,0 +1,369 @@
+{
+  "_about": "Registro das operações de tratamento (LGPD art. 37). scripts/ci/lgpd_check.py compara este arquivo com o código e reprova o build quando divergem.",
+  "controller": {
+    "name": "A definir antes do lançamento",
+    "contact": "A definir antes do lançamento"
+  },
+  "healthConsentVersion": 1,
+  "collections": {
+    "users": {
+      "data": [
+        "nome",
+        "papel",
+        "idade",
+        "altura",
+        "peso",
+        "prova do consentimento"
+      ],
+      "purpose": "Conta e cálculo de IMC",
+      "legalBasis": "consentimento específico (art. 11, I)",
+      "sensitive": true,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": true
+    },
+    "students": {
+      "data": [
+        "raiz das subcoleções do aluno"
+      ],
+      "purpose": "Agrupar os dados do aluno",
+      "legalBasis": "execução de contrato (art. 7, V)",
+      "sensitive": false,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": true
+    },
+    "workoutLogs": {
+      "data": [
+        "cargas",
+        "repetições",
+        "esforço percebido",
+        "observações"
+      ],
+      "purpose": "Registrar e acompanhar o treino",
+      "legalBasis": "consentimento específico (art. 11, I)",
+      "sensitive": true,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": true
+    },
+    "coachedLogs": {
+      "data": [
+        "treinos registrados pelo personal"
+      ],
+      "purpose": "Registrar e acompanhar o treino",
+      "legalBasis": "consentimento específico (art. 11, I)",
+      "sensitive": true,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": true
+    },
+    "bodyCheckpoints": {
+      "data": [
+        "peso",
+        "bioimpedância",
+        "medidas"
+      ],
+      "purpose": "Acompanhar a evolução corporal",
+      "legalBasis": "consentimento específico (art. 11, I)",
+      "sensitive": true,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": true
+    },
+    "checkIns": {
+      "data": [
+        "data de chegada",
+        "academia"
+      ],
+      "purpose": "Ligar o treino à visita",
+      "legalBasis": "execução de contrato (art. 7, V)",
+      "sensitive": false,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": true
+    },
+    "posts": {
+      "data": [
+        "cards",
+        "fotos",
+        "músicas adicionadas"
+      ],
+      "purpose": "Feed privado do aluno",
+      "legalBasis": "execução de contrato (art. 7, V)",
+      "sensitive": false,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": true
+    },
+    "sharedPhotos": {
+      "data": [
+        "fotos"
+      ],
+      "purpose": "Mostrar ao personal as fotos que o aluno anexou",
+      "legalBasis": "execução de contrato (art. 7, V)",
+      "sensitive": false,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": true
+    },
+    "externalActivities": {
+      "data": [
+        "atividades do Strava"
+      ],
+      "purpose": "Mostrar atividades feitas fora do app",
+      "legalBasis": "consentimento específico (art. 11, I)",
+      "sensitive": true,
+      "retention": "Até desconectar o Strava ou excluir a conta",
+      "erasedWithAccount": true
+    },
+    "integrations": {
+      "data": [
+        "id do atleta no Strava"
+      ],
+      "purpose": "Saber de quem é cada atividade",
+      "legalBasis": "execução de contrato (art. 7, V)",
+      "sensitive": false,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": true
+    },
+    "sharing": {
+      "data": [
+        "escolhas de compartilhamento"
+      ],
+      "purpose": "Aplicar as escolhas do aluno",
+      "legalBasis": "execução de contrato (art. 7, V)",
+      "sensitive": false,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": true
+    },
+    "plans": {
+      "data": [
+        "treinos prescritos"
+      ],
+      "purpose": "Entregar o treino",
+      "legalBasis": "execução de contrato (art. 7, V)",
+      "sensitive": false,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": true
+    },
+    "trainerLinks": {
+      "data": [
+        "vínculo aluno-personal"
+      ],
+      "purpose": "Autorizar o acesso do personal",
+      "legalBasis": "execução de contrato (art. 7, V)",
+      "sensitive": false,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": true
+    },
+    "registrations": {
+      "data": [
+        "nome",
+        "CPF mascarado",
+        "e-mail",
+        "idade",
+        "gênero",
+        "altura",
+        "peso"
+      ],
+      "purpose": "Cadastro feito pelo personal e primeiro acesso",
+      "legalBasis": "consentimento específico (art. 11, I)",
+      "sensitive": true,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": true
+    },
+    "nicknames": {
+      "data": [
+        "apelido dado pelo personal"
+      ],
+      "purpose": "Lista particular do personal",
+      "legalBasis": "execução de contrato (art. 7, V)",
+      "sensitive": false,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": true
+    },
+    "trainerProfiles": {
+      "data": [
+        "nome",
+        "foto",
+        "CREF do personal"
+      ],
+      "purpose": "Identificar o personal para seus alunos",
+      "legalBasis": "execução de contrato (art. 7, V)",
+      "sensitive": false,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": false
+    },
+    "trainers": {
+      "data": [
+        "raiz dos apelidos"
+      ],
+      "purpose": "Agrupar os dados do personal",
+      "legalBasis": "execução de contrato (art. 7, V)",
+      "sensitive": false,
+      "retention": "Enquanto a conta existir",
+      "erasedWithAccount": false
+    },
+    "stravaTokens": {
+      "data": [
+        "tokens OAuth"
+      ],
+      "purpose": "Importar atividades",
+      "legalBasis": "execução de contrato (art. 7, V)",
+      "sensitive": false,
+      "retention": "Até desconectar o Strava ou excluir a conta",
+      "erasedWithAccount": true
+    },
+    "stravaStates": {
+      "data": [
+        "id do aluno"
+      ],
+      "purpose": "Impedir troca de contas no login do Strava",
+      "legalBasis": "legítimo interesse: segurança (art. 7, IX)",
+      "sensitive": false,
+      "retention": "15 minutos de validade; a limpeza automática (TTL) precisa ser ativada no projeto",
+      "erasedWithAccount": true
+    },
+    "stravaEvents": {
+      "data": [
+        "id do atleta e da atividade"
+      ],
+      "purpose": "Processar avisos do Strava",
+      "legalBasis": "execução de contrato (art. 7, V)",
+      "sensitive": false,
+      "retention": "Limpeza automática (TTL) precisa ser ativada no projeto",
+      "erasedWithAccount": false
+    },
+    "claimTokens": {
+      "data": [
+        "hash do token de primeiro acesso"
+      ],
+      "purpose": "Primeiro acesso",
+      "legalBasis": "legítimo interesse: segurança (art. 7, IX)",
+      "sensitive": false,
+      "retention": "Uso único, com validade curta",
+      "erasedWithAccount": true
+    },
+    "passwordResets": {
+      "data": [
+        "hash do código"
+      ],
+      "purpose": "Redefinir senha",
+      "legalBasis": "legítimo interesse: segurança (art. 7, IX)",
+      "sensitive": false,
+      "retention": "15 minutos de validade",
+      "erasedWithAccount": true
+    },
+    "mail": {
+      "data": [
+        "e-mail",
+        "nome"
+      ],
+      "purpose": "Enviar o código de redefinição",
+      "legalBasis": "execução de contrato (art. 7, V)",
+      "sensitive": false,
+      "retention": "Apagado com a conta; TTL recomendado",
+      "erasedWithAccount": true
+    },
+    "rateLimits": {
+      "data": [
+        "hash do IP",
+        "contador"
+      ],
+      "purpose": "Impedir abuso",
+      "legalBasis": "legítimo interesse: segurança (art. 7, IX)",
+      "sensitive": false,
+      "retention": "Janela de 1 hora; TTL recomendado",
+      "erasedWithAccount": true
+    },
+    "config": {
+      "data": [
+        "chaves de funcionalidade"
+      ],
+      "purpose": "Operação do app",
+      "legalBasis": "não contém dado pessoal",
+      "sensitive": false,
+      "retention": "Permanente",
+      "erasedWithAccount": false
+    },
+    "exerciseCache": {
+      "data": [
+        "catálogo de exercícios"
+      ],
+      "purpose": "Operação do app",
+      "legalBasis": "não contém dado pessoal",
+      "sensitive": false,
+      "retention": "Permanente",
+      "erasedWithAccount": false
+    }
+  },
+  "deviceOnly": [
+    {
+      "what": "Histórico de músicas ouvidas",
+      "why": "Mostrar no card o que tocava no treino",
+      "retention": "Até sair da conta"
+    },
+    {
+      "what": "Academias escolhidas e chegadas",
+      "why": "Iniciar o treino ao chegar",
+      "retention": "Até sair da conta"
+    },
+    {
+      "what": "Foto de perfil do aluno",
+      "why": "Identificação na tela",
+      "retention": "Até sair da conta"
+    },
+    {
+      "what": "Tokens do Spotify e usuário do Last.fm (Keychain)",
+      "why": "Ler as músicas do aluno, a pedido dele",
+      "retention": "Até desconectar ou sair da conta"
+    }
+  ],
+  "hosts": {
+    "open.spotify.com": {
+      "service": "Spotify",
+      "sends": "Link da música colado pelo aluno"
+    },
+    "accounts.spotify.com": {
+      "service": "Spotify",
+      "sends": "Login feito pelo próprio aluno"
+    },
+    "api.spotify.com": {
+      "service": "Spotify",
+      "sends": "Token do aluno, para ler o histórico recente"
+    },
+    "www.deezer.com": {
+      "service": "Deezer",
+      "sends": "Link da música, quando o aluno abre"
+    },
+    "api.deezer.com": {
+      "service": "Deezer",
+      "sends": "Código da música"
+    },
+    "music.youtube.com": {
+      "service": "YouTube Music",
+      "sends": "Link da música, quando o aluno abre"
+    },
+    "www.youtube.com": {
+      "service": "YouTube",
+      "sends": "Código da música"
+    },
+    "ws.audioscrobbler.com": {
+      "service": "Last.fm",
+      "sends": "Usuário do Last.fm informado pelo aluno"
+    },
+    "www.strava.com": {
+      "service": "Strava",
+      "sends": "Login feito pelo próprio aluno; tokens no servidor"
+    },
+    "wger.de": {
+      "service": "wger (catálogo de exercícios)",
+      "sends": "Termo de busca do exercício"
+    },
+    "places.googleapis.com": {
+      "service": "Google Places",
+      "sends": "Coordenada da busca de academias, sem identificar o aluno"
+    },
+    "api.github.com": {
+      "service": "GitHub",
+      "sends": "Consulta pública de versão (só builds de sideload)"
+    },
+    "github.com": {
+      "service": "GitHub",
+      "sends": "Página de instalação (só builds de sideload)"
+    }
+  }
+}

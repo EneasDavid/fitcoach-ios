@@ -36,8 +36,8 @@ public struct SyncListeningUseCase: Sendable {
 
         let today = try await plays.plays(studentID: studentID, from: dayStart, to: moment)
         guard Set(today.map(\.trackKey)).count >= minimumTracks else { return nil }
-        guard var post = composer.playlistPost(studentID: studentID, day: moment, plays: today, deviceID: deviceID, now: moment) else { return nil }
-        post.photo = try? await posts.posts(studentID: studentID).first { $0.id == post.id }?.photo
-        return try await posts.save(post)
+        guard let post = composer.playlistPost(studentID: studentID, day: moment, plays: today, deviceID: deviceID, now: moment) else { return nil }
+        let previous = try? await posts.posts(studentID: studentID).first { $0.id == post.id }
+        return try await posts.save(post.keepingStudentContent(of: previous))
     }
 }
